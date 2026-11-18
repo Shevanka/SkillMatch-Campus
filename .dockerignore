@@ -1,0 +1,12 @@
+# Konteks build image "web" (deploy/web.Dockerfile) hanya butuh frontend/ dan deploy/.
+.git
+.env
+.env.*
+backend
+database
+docs
+anti-slop
+postman
+.postman
+frontend/node_modules
+frontend/dist

@@ -19,7 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Di Render/Cloudflare, TLS berhenti di proxy. Percayai header X-Forwarded-* agar
+        // Laravel tahu request aslinya HTTPS (mis. untuk tautan paginasi).
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{base_url}}/me/skills"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "skill_name": "Figma",
+        "proficiency_level": "Advanced"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 4000

@@ -128,7 +128,8 @@ npm run lint    # oxlint
 ## Dokumentasi
 
 - `docs/api.md`: kontrak REST API, rumus skor, status, dan format error.
-- `docs/skillmatch-campus.postman_collection.json`: impor ke Postman, jalankan "Login (Nadia)" atau "Login (Raka)", dan token tersimpan otomatis.
+- `docs/deploy-vps.md`: deploy ke VPS dengan Docker Compose (Caddy + Laravel + PostgreSQL, HTTPS otomatis), termasuk langkah untuk VM Azure for Students.
+- `docs/skillmatch-campus.postman_collection.json`: koleksi Postman siap impor. Panduan pemakaian langkah demi langkah ada di `docs/postman.md`.
 - `database/schema.sql` dan `database/seed.sql`: export PostgreSQL dari `migrate:fresh --seed`. Bisa dimuat ke database kosong dengan `psql -d nama_db -f database/schema.sql`, lalu `psql -d nama_db -f database/seed.sql`.
 - `frontend/DESIGN.md`: token desain dan alasan tiap keputusan visual.
 
@@ -188,4 +189,4 @@ Daftar lengkap dependensi ada di `backend/composer.json` dan `frontend/package.j
 
 ## Di luar cakupan kode ini
 
-Deploy produksi, video demo, pitch deck, proposal, survei, dan usability test (PRD 0 dan 27) tidak dikerjakan di repository ini. Fitur Should-have yang ditunda: simpan campaign, analytics, report/block, audit log terpisah, dan ringkasan AI.
+Video demo, pitch deck, proposal, survei, dan usability test (PRD 0 dan 27) tidak dikerjakan di repository ini. Konfigurasi deploy ke VPS (Docker Compose) sudah tersedia; langkahnya ada di `docs/deploy-vps.md`. Fitur Should-have yang ditunda: simpan campaign, analytics, report/block, audit log terpisah, dan ringkasan AI.

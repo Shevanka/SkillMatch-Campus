@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{base_url}}/me/availability"
+method: PATCH
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "slots": [
+            {
+                "day_of_week": 3,
+                "start_time": "19:00",
+                "end_time": "21:00"
+            },
+            {
+                "day_of_week": 6,
+                "start_time": "09:00",
+                "end_time": "12:00"
+            }
+        ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 9000

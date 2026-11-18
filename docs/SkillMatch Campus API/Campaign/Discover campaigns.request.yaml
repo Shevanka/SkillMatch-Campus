@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{base_url}}/campaigns?status=open&sort=deadline"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  status: open
+  sort: deadline
+auth:
+  type: noauth
+order: 1000

@@ -1,0 +1,34 @@
+# Caddy: HTTPS otomatis (Let's Encrypt), frontend SPA, dan reverse proxy /api ke Laravel.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# API dan health check diteruskan ke container Laravel.
+	# Caddy mengabaikan X-Forwarded-For kiriman klien, sehingga rate limit per IP tidak bisa dikelabui.
+	@api path /api/* /up
+	handle @api {
+		reverse_proxy {$API_UPSTREAM:api:8080}
+	}
+
+	# Frontend React: file statis, URL lain (mis. /campaigns/1) dilayani index.html.
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+
+	# Aset hasil build Vite memakai hash di nama file, aman di-cache lama.
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		-Server
+	}
+}

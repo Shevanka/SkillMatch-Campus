@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{base_url}}/skills"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: noauth
+order: 3000

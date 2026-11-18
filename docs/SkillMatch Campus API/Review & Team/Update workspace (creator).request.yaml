@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{base_url}}/teams/{{team_id}}/workspace"
+method: PATCH
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "communication_url": "https://discord.gg/contoh",
+        "repository_url": "https://github.com/contoh/repo",
+        "first_meeting_at": "2026-12-12T19:00:00+07:00"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 6000

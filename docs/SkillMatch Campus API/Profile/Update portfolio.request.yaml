@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{base_url}}/me/portfolios/1"
+method: PATCH
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "title": "Redesign aplikasi (revisi)"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 7000

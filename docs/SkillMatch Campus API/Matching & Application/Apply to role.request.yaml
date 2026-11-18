@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{base_url}}/roles/{{role_id}}/applications"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "cover_letter": "Saya sudah dua kali ikut hackathon sebagai desainer UI.",
+        "screening_answer": "Redesign aplikasi perpustakaan kampus."
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 3000
