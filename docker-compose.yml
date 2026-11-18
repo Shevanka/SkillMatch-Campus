@@ -61,6 +61,7 @@ services:
       - api
     environment:
       DOMAIN: ${DOMAIN}
+      WWW_DOMAIN: ${WWW_DOMAIN:-}
       ACME_EMAIL: ${ACME_EMAIL:?Isi ACME_EMAIL di file .env}
     ports:
       - "80:80"

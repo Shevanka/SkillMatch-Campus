@@ -3,8 +3,12 @@
 	email {$ACME_EMAIL}
 }
 
-{$DOMAIN} {
+{$DOMAIN} {$WWW_DOMAIN} {
 	encode zstd gzip
+
+	# Alamat tambahan (WWW_DOMAIN, mis. www.skillcampus.tech) dialihkan permanen ke DOMAIN.
+	@alias not host {$DOMAIN}
+	redir @alias https://{$DOMAIN}{uri} permanent
 
 	# API dan health check diteruskan ke container Laravel.
 	# Caddy mengabaikan X-Forwarded-For kiriman klien, sehingga rate limit per IP tidak bisa dikelabui.
