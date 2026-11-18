@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/*
+ * Token dari design system DesainPakeAI (lihat DESIGN.md).
+ * Palet bawaan Tailwind dimatikan agar hanya warna sistem yang bisa dipakai.
+ */
+@theme {
+  --color-*: initial;
+
+  --color-canvas: #f5f6f2;
+  --color-surface: #ffffff;
+  --color-muted: #eef0ea;
+  --color-line: #e0e2da;
+  --color-line-strong: #c9ccc2;
+  /* Batas input: 3,2:1 di atas surface (WCAG 1.4.11). */
+  --color-control: #8a9286;
+  --color-ink: #1a2018;
+  --color-ink-muted: #5c6559;
+  /* Hanya untuk elemen non-teks: 3,8:1, tidak cukup untuk teks. */
+  --color-ink-subtle: #7c857a;
+
+  --color-primary: #1f4d3c;
+  --color-primary-hover: #173b2e;
+  --color-primary-soft: #dfeae2;
+  --color-on-primary: #f7faf6;
+  --color-accent: #b4522a;
+  /* Teks aksen di atas accent-soft (5,5:1). */
+  --color-accent-ink: #96421f;
+  --color-accent-soft: #f6e4da;
+
+  --color-success: #256b45;
+  --color-success-soft: #dff0e4;
+  --color-warning: #8a5a12;
+  --color-warning-soft: #f7ebd4;
+  --color-danger: #9c3327;
+  --color-danger-soft: #f8e2de;
+  --color-focus: #2563eb;
+
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-control: 8px;
+  --radius-card: 14px;
+  --radius-pill: 999px;
+
+  --text-caption: 12px;
+  --text-caption--line-height: 1.4;
+  --text-label: 13px;
+  --text-label--line-height: 1.3;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 1.5;
+  --text-body: 14px;
+  --text-body--line-height: 1.55;
+  --text-heading-sm: 16px;
+  --text-heading-sm--line-height: 1.4;
+  --text-heading-md: 20px;
+  --text-heading-md--line-height: 1.3;
+  --text-heading-md--letter-spacing: -0.01em;
+  --text-heading-lg: 28px;
+  --text-heading-lg--line-height: 1.2;
+  --text-heading-lg--letter-spacing: -0.02em;
+}
+
+/* Tema gelap: hue yang sama, kecerahan dibalik. Semua pasangan teks lolos 4,5:1. */
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-canvas: #121612;
+    --color-surface: #1a1f19;
+    --color-muted: #242a23;
+    --color-line: #2f362e;
+    --color-line-strong: #3e463c;
+    --color-control: #6e786b;
+    --color-ink: #e7ebe4;
+    --color-ink-muted: #a9b2a5;
+    --color-ink-subtle: #8e978a;
+    --color-primary: #86c4a2;
+    --color-primary-hover: #9fd2b6;
+    --color-primary-soft: #1e3a2d;
+    --color-on-primary: #0f1a14;
+    --color-accent: #e59872;
+    --color-accent-ink: #e59872;
+    --color-accent-soft: #3b261b;
+    --color-success: #7fcb9c;
+    --color-success-soft: #173323;
+    --color-warning: #e2b566;
+    --color-warning-soft: #3a2d12;
+    --color-danger: #f2968a;
+    --color-danger-soft: #3e1e1a;
+    --color-focus: #7ea8ff;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-size: var(--text-body);
+    line-height: 1.55;
+  }
+
+  /* R-39: semua kontrol aktif menunjukkan bahwa ia bisa diklik. */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  label:has(> input[type="checkbox"]:not(:disabled)),
+  label:has(> input[type="radio"]:not(:disabled)),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  :disabled {
+    cursor: not-allowed;
+  }
+
+  /* R-32: satu indikator fokus yang jelas untuk semua elemen. */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-primary);
+  }
+
+  ::placeholder {
+    color: var(--color-ink-muted);
+    opacity: 1;
+  }
+
+  /* R-39: hentikan gerakan non-esensial. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
