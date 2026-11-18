@@ -2,9 +2,10 @@
 # Dipakai oleh docker-compose.yml di root repo (service "api"); bisa juga jalan di host Docker lain.
 FROM php:8.5-apache
 
+# OPcache sudah bawaan PHP 8.5, jadi tidak ikut dipasang di sini (setelannya tetap di docker/php.ini).
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libpq-dev libicu-dev libzip-dev unzip \
-    && docker-php-ext-install pdo_pgsql intl opcache zip \
+    && docker-php-ext-install pdo_pgsql intl zip \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 

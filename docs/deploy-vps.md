@@ -58,6 +58,8 @@ Di Azure, pengguna `deploy` dan SSH key sudah dibuat di langkah 2. Pada langkah 
 - Pakai mode **DNS only (awan abu-abu)**, setidaknya saat pertama kali, supaya Caddy bisa mengambil sertifikat HTTPS sendiri.
 - Kalau nanti proxy Cloudflare (awan oranye) dinyalakan, set **SSL/TLS → Full (strict)**. Perlu diketahui, IP yang dilihat aplikasi menjadi IP Cloudflare, sehingga rate limit login per IP berlaku per server Cloudflare, bukan per pengguna.
 
+**Alamat www (opsional):** tambahkan **CNAME** `www` → domain utama, lalu isi `WWW_DOMAIN=www.domainanda.com` di `.env` dan jalankan `docker compose up -d --build web`. Pengunjung `www` dialihkan permanen ke domain utama. Isi `WWW_DOMAIN` hanya setelah CNAME-nya aktif, supaya Caddy tidak berulang kali gagal meminta sertifikat.
+
 ## 2. Amankan server
 
 Login ke VPS sebagai root, lalu:
