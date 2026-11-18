@@ -151,6 +151,41 @@ npm run lint    # oxlint
 - **Risikonya hanya di tool development.** `picomatch` dipakai Vite saat dev/build untuk mencocokkan pola file dari konfigurasi proyek sendiri. Paket ini tidak masuk bundle produksi; `npm ls picomatch --omit=dev` kosong.
 - **Tindak lanjut:** begitu `picomatch` merilis versi tertambal, jalankan `npm update`, atau tambahkan `"overrides": { "picomatch": "<versi tertambal>" }` di `frontend/package.json`.
 
+## Penggunaan AI dan kontribusi pihak ketiga
+
+Proyek ini dibangun dengan bantuan AI secara material. Rinciannya, sesuai ketentuan handbook lomba:
+
+| Tool | Peran |
+|---|---|
+| **Claude Code** (Anthropic), model **Claude Opus 5.5** | AI coding agent. Menyusun rencana implementasi dari PRD dan menulis sebagian besar kode: backend Laravel, frontend React, migration, seeder, dan test. Juga menyusun dokumentasi (README ini, `docs/api.md`, koleksi Postman, `frontend/DESIGN.md`), menjalankan test dan uji browser otomatis, serta menemukan dan memperbaiki bug. Commit hasil kerja AI ditandai `Co-Authored-By: Claude`. |
+| **DesainPakeAI** | Sumber design system (warna, tipografi, spacing, radius) dan prototype halaman Jelajahi yang dipakai sebagai arahan visual. Prototype diadaptasi ke stack ini; fitur prototype yang tidak ada di PRD sengaja tidak diambil (lihat `frontend/DESIGN.md`). |
+| **antislop** (plugin Claude Code) | Aturan audit kualitas UI: kontras, target sentuh, fokus keyboard, state kosong/error. Temuan dan perbaikannya tercatat di `anti-slop/`. |
+
+**Peran tim:**
+- menyediakan dokumen kebutuhan produk (PRD);
+- menyetujui rencana per fase dan 17 asumsi implementasi;
+- menetapkan aturan bisnis, misalnya domain email `.ac.id`;
+- memberi koreksi UI (skill custom, editor availability berbasis checkbox hari);
+- memilih arahan desain dan memilih nomor temuan audit yang diperbaiki;
+- memutuskan versi dependensi;
+- memeriksa hasil setiap fase secara manual.
+
+Tim tetap bertanggung jawab memahami, menguji, dan memperbaiki seluruh kode. Perilaku aplikasi diverifikasi lewat 93 test PHPUnit dan uji browser (Playwright, di luar repository ini), bukan hanya dari klaim AI.
+
+**Data dan kredensial:**
+- Semua data demo bersifat sintetis: 12 mahasiswa, campaign, dan lamaran fiktif. Domain kampus `.ac.id` dipakai hanya agar lolos validasi.
+- Aplikasi tidak mengirim email apa pun.
+- File `.env` dan kredensial tidak di-commit; yang ada hanya `.env.example` berisi nilai contoh.
+
+**Pustaka dan aset pihak ketiga:**
+- Laravel dan Laravel Sanctum (MIT)
+- PostgreSQL (PostgreSQL License)
+- React, React Router, Vite, Tailwind CSS (MIT)
+- lucide-react (ISC)
+- font Plus Jakarta Sans (SIL Open Font License 1.1, dimuat dari Google Fonts)
+
+Daftar lengkap dependensi ada di `backend/composer.json` dan `frontend/package.json`.
+
 ## Di luar cakupan kode ini
 
 Deploy produksi, video demo, pitch deck, proposal, survei, dan usability test (PRD 0 dan 27) tidak dikerjakan di repository ini. Fitur Should-have yang ditunda: simpan campaign, analytics, report/block, audit log terpisah, dan ringkasan AI.
