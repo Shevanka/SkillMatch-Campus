@@ -1,0 +1,42 @@
+$kind: http-request
+url: "{{base_url}}/campaigns"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "title": "Tim Hackathon Smart Campus",
+        "type": "Competition",
+        "description": "Membangun aplikasi smart campus.",
+        "registration_deadline": "2026-12-10T23:59:00+07:00",
+        "mode": "Hybrid",
+        "commitment_hours_per_week": 8,
+        "meeting_slots": [
+            {
+                "day_of_week": 6,
+                "start_time": "09:00",
+                "end_time": "12:00"
+            }
+        ],
+        "roles": [
+            {
+                "role_name": "UI/UX Designer",
+                "slots_needed": 1,
+                "skills": [
+                    {
+                        "skill_name": "Figma",
+                        "minimum_proficiency": "Advanced",
+                        "is_required": true
+                    }
+                ]
+            }
+        ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 4000

@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/me/notifications?limit=50"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  limit: "50"
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 1000

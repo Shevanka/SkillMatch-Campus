@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/me/profile"
+method: PATCH
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "study_program": "Teknik Informatika",
+        "cohort_year": 2024,
+        "preferred_mode": "Hybrid",
+        "goal": "Competition",
+        "open_to_collaborate": true
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 2000

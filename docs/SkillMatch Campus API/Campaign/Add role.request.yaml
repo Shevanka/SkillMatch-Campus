@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{base_url}}/campaigns/{{campaign_id}}/roles"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "role_name": "Backend Developer",
+        "slots_needed": 1,
+        "skills": [
+            {
+                "skill_name": "Laravel",
+                "minimum_proficiency": "Intermediate",
+                "is_required": true
+            }
+        ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 8000

@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{base_url}}/me/skills/8"
+method: DELETE
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 5000

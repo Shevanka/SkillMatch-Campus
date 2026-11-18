@@ -1,0 +1,77 @@
+# SkillMatch Campus di satu VPS: Caddy (frontend + HTTPS) -> Laravel API -> PostgreSQL.
+# Panduan: docs/deploy-vps.md. Nilai rahasia diambil dari file .env di folder ini (lihat .env.production.example).
+name: skillmatch
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-skillmatch}
+      POSTGRES_USER: ${DB_USERNAME:-skillmatch}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Isi DB_PASSWORD di file .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # Tidak ada "ports": database hanya bisa diakses dari jaringan internal Docker.
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      APP_NAME: SkillMatch Campus
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:?Isi APP_KEY di file .env}
+      APP_URL: https://${DOMAIN:?Isi DOMAIN di file .env}
+      APP_LOCALE: id
+      APP_FALLBACK_LOCALE: en
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: warning
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-skillmatch}
+      DB_USERNAME: ${DB_USERNAME:-skillmatch}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SESSION_DRIVER: array
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      CAMPUS_EMAIL_SUFFIX: ${CAMPUS_EMAIL_SUFFIX:-ac.id}
+      FRONTEND_URL: https://${DOMAIN}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    volumes:
+      - api-storage:/var/www/html/storage/app
+    # Tidak ada "ports": API hanya dijangkau lewat Caddy.
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?Isi ACME_EMAIL di file .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  pgdata:
+  api-storage:
+  caddy-data:
+  caddy-config:

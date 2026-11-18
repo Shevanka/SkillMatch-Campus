@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{base_url}}/login"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "email": "nadia@student.pens.ac.id",
+        "password": "password"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      if (res.token) { pm.collectionVariables.set('token', res.token); }
+    language: text/javascript
+order: 2000

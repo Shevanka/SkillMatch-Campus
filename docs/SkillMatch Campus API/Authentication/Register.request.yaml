@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{base_url}}/register"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "full_name": "Mahasiswa Baru",
+        "email": "baru@student.pens.ac.id",
+        "password": "rahasia123",
+        "password_confirmation": "rahasia123"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      if (res.token) { pm.collectionVariables.set('token', res.token); }
+    language: text/javascript
+order: 1000
