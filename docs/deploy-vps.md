@@ -146,7 +146,15 @@ Lalu buka di browser, masuk dengan akun demo Nadia, buka Jelajahi, dan lihat sko
 
 ## 6. Update aplikasi
 
-Setiap ada perubahan baru di GitHub:
+Setiap ada perubahan baru yang sudah di-push ke `main`, cukup jalankan satu perintah ini **dari laptop** (tidak perlu login SSH dulu):
+
+```bash
+ssh -i ~/.ssh/skillmatch_azure deploy@IP_VPS "cd /opt/skillmatch && git pull && docker compose up -d --build"
+```
+
+Ganti `~/.ssh/skillmatch_azure` dengan SSH key Anda dan `IP_VPS` dengan IP atau domain VPS.
+
+Kalau sedang login di VPS, perintahnya:
 
 ```bash
 cd /opt/skillmatch
