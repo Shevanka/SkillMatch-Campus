@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   Compass,
-  GitMerge,
   Inbox,
   LayoutDashboard,
   LogIn,
@@ -19,6 +18,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../lib/theme'
 import { buttonClass, cx, initials } from '../lib/style'
+import LogoMark from './LogoMark'
 import NotificationBell from './NotificationBell'
 
 interface NavItem {
@@ -52,12 +52,7 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
 function Brand() {
   return (
     <Link to="/" className="flex min-h-11 items-center gap-2.5 rounded-control">
-      <span
-        className="grid size-[34px] place-items-center rounded-[10px] bg-primary text-on-primary"
-        aria-hidden="true"
-      >
-        <GitMerge size={19} strokeWidth={2.2} />
-      </span>
+      <LogoMark className="h-[26px] w-auto shrink-0" />
       <span className="flex flex-col leading-tight">
         <strong className="text-heading-sm font-bold tracking-[-0.01em] text-ink">
           SkillMatch
