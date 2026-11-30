@@ -16,3 +16,9 @@ desktop.ini
 .idea/
 .vscode/
 *.log
+
+# Rekaman demo (video besar, dibuat ulang lewat skrip)
+recordings/
+
+# Bahan video semifinal (file besar, disimpan di luar repo)
+video/

@@ -185,8 +185,14 @@ Tim tetap bertanggung jawab memahami, menguji, dan memperbaiki seluruh kode. Per
 - lucide-react (ISC)
 - font Plus Jakarta Sans (SIL Open Font License 1.1, dimuat dari Google Fonts)
 
-Daftar lengkap dependensi ada di `backend/composer.json` dan `frontend/package.json`.
+Daftar lengkap dependensi ada di `backend/composer.json` dan `frontend/package.json`. Setiap komponen pihak ketiga tetap mengikuti lisensinya masing-masing.
 
 ## Di luar cakupan kode ini
 
 Video demo, pitch deck, proposal, survei, dan usability test (PRD 0 dan 27) tidak dikerjakan di repository ini. Konfigurasi deploy ke VPS (Docker Compose) sudah tersedia; langkahnya ada di `docs/deploy-vps.md`. Fitur Should-have yang ditunda: simpan campaign, analytics, report/block, audit log terpisah, dan ringkasan AI.
+
+## Lisensi
+
+Hak cipta © 2026 Tim Pocyoo (Shevanka Bagus Dwiyudi Kurniawan, Melodia Bunga Chantika, Mohammad Muzakki Romadhoni). **All rights reserved.**
+
+Repository ini dibuka agar kodenya bisa dilihat dan dinilai, tetapi **bukan open source**. Kode, nama, dan logo SkillMatch Campus tidak boleh dipakai, disalin, dimodifikasi, di-deploy ulang, atau diikutkan ke kompetisi lain tanpa izin tertulis. Panitia dan juri STACK 2026 boleh menjalankan dan menguji aplikasi ini untuk keperluan penilaian. Ketentuan lengkap ada di [`LICENSE`](LICENSE).
