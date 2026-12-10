@@ -1,12 +1,96 @@
-# SkillMatch Campus
+<p align="center">
+  <img src="docs/brand/skillmatch-logo.png" alt="SkillMatch Campus" width="320">
+</p>
 
-Web app untuk mencari anggota tim lomba, proyek, riset, organisasi, dan study group di kampus. Pencocokannya memakai skill, level kemahiran, jadwal, tujuan, mode kolaborasi, dan portofolio, dengan skor yang alasannya bisa dibaca.
+<p align="center">
+  <b>Cari anggota tim lomba, proyek, riset, dan study group yang skill-nya pas, dengan skor kecocokan yang alasannya bisa dibaca.</b>
+</p>
 
-Creator membuka campaign berisi role, kuota, dan skill yang dibutuhkan. Mahasiswa melamar role yang cocok. Creator meninjau pelamar yang sudah terurut dari skor tertinggi, lalu menerima atau menolak. Pelamar yang diterima masuk ke tim dan mendapat akses workspace privat.
+<p align="center">
+  <a href="https://skillcampus.tech"><img src="https://img.shields.io/badge/Live%20demo-skillcampus.tech-1f4d3a?style=for-the-badge" alt="Live demo"></a>
+</p>
 
-Spesifikasi lengkap ada di `skillmatch-campus-final-integrated-plan.md`.
+<p align="center">
+  <img src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white" alt="Laravel 13">
+  <img src="https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white" alt="PHP 8.5">
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4">
+  <img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Docker Compose">
+  <img src="https://img.shields.io/badge/PHPUnit-93%20tests-3c9a5f" alt="93 PHPUnit tests">
+</p>
 
-## Stack
+> **English summary:** SkillMatch Campus is a team-matching web app for university students. Creators open a campaign with roles, quotas, and required skills. Students apply to the roles that fit them. Every applicant gets a transparent 0–100 match score that is broken down into six components (skill, proficiency, schedule, goal, collaboration mode, profile completeness). Built with Laravel 13 + PostgreSQL (REST API) and React 19 + TypeScript. It ships with 93 PHPUnit tests, including a parallel race-condition test, and is deployed with Docker Compose on a single VM with automatic HTTPS. Semifinalist project at STACK 2026 (GDGoC ITB).
+
+---
+
+## Daftar isi
+
+- [Demo](#demo)
+- [Screenshot](#screenshot)
+- [Fitur utama](#fitur-utama)
+- [Cara kerja skor kecocokan](#cara-kerja-skor-kecocokan)
+- [Stack dan arsitektur](#stack-dan-arsitektur)
+- [Setup lokal](#setup-lokal)
+- [Akun demo dan alur demo](#akun-demo)
+- [Menjalankan test](#menjalankan-test)
+- [Dokumentasi](#dokumentasi)
+- [Keamanan dan privasi](#keamanan-dan-privasi-prd-16)
+- [Tim](#tim)
+- [Lisensi](#lisensi)
+
+## Demo
+
+🌐 **Live:** [skillcampus.tech](https://skillcampus.tech)
+
+![Demo skor kecocokan dan alasannya](docs/screenshots/demo-skor-kecocokan.gif)
+
+Alurnya: creator membuka campaign berisi role, kuota, dan skill yang dibutuhkan. Mahasiswa melamar role yang cocok. Creator meninjau pelamar yang sudah terurut dari skor tertinggi, lalu menerima atau menolak. Pelamar yang diterima masuk ke tim dan mendapat akses workspace privat.
+
+## Screenshot
+
+| Jelajahi campaign + rekomendasi | Skor kecocokan dan alasannya |
+| :---: | :---: |
+| ![Jelajahi campaign](docs/screenshots/01-jelajahi-campaign.png) | ![Skor kecocokan](docs/screenshots/02-skor-kecocokan.png) |
+
+| Pelamar terurut dari skor (creator) | Workspace tim privat |
+| :---: | :---: |
+| ![Pelamar terurut skor](docs/screenshots/03-pelamar-terurut-skor.png) | ![Workspace tim](docs/screenshots/04-workspace-tim.png) |
+
+| Mode gelap | Tampilan mobile |
+| :---: | :---: |
+| ![Mode gelap](docs/screenshots/05-mode-gelap.png) | <img src="docs/screenshots/06-mobile-skor.png" alt="Tampilan mobile" width="260"> |
+
+## Fitur utama
+
+- **Auth email kampus:** hanya email berakhiran `.ac.id` (bisa diatur lewat env), token Bearer lewat Laravel Sanctum.
+- **Profil skill:** skill dan level (Beginner–Advanced, termasuk skill custom), jadwal mingguan, tujuan, mode kolaborasi, dan portofolio.
+- **Campaign dan role:** lomba, proyek, riset, organisasi, atau study group, dengan kuota per role, skill wajib/opsional, dan pertanyaan screening.
+- **Discovery:** pencarian dan filter (tipe, mode, skill, deadline, status), plus panel "Rekomendasi untukmu".
+- **Skor kecocokan transparan:** setiap pelamar mendapat skor 0–100 beserta rincian per komponen dan daftar alasan.
+- **Review pelamar:** pelamar terurut dari skor tertinggi; creator bisa tandai ditinjau, terima, atau tolak.
+- **Kuota aman:** penerimaan memakai transaksi + row lock sehingga slot tidak terlampaui walau diklik bersamaan.
+- **Workspace tim privat:** tautan grup komunikasi, repository, task board, dan jadwal pertemuan pertama, hanya untuk anggota.
+- **Notifikasi in-app**, mode terang/gelap, dan layout responsif.
+
+## Cara kerja skor kecocokan
+
+Skor dihitung rule-based oleh `MatchScoringService` dari enam komponen:
+
+| Komponen | Bobot |
+|---|---:|
+| Kecocokan skill (wajib + opsional) | 35 |
+| Level kemahiran vs minimum yang diminta | 20 |
+| Kecocokan jadwal | 20 |
+| Kesamaan tujuan | 10 |
+| Mode kolaborasi | 10 |
+| Kelengkapan profil | 5 |
+| **Total** | **100** |
+
+Skor tidak memakai atribut sensitif dan tidak pernah menolak otomatis. Skor hanya alat bantu; keputusan akhir tetap di tangan creator. Rumus lengkap ada di [`docs/api.md`](docs/api.md).
+
+## Stack dan arsitektur
 
 | Bagian | Teknologi |
 |---|---|
@@ -14,26 +98,28 @@ Spesifikasi lengkap ada di `skillmatch-campus-final-integrated-plan.md`.
 | Database | PostgreSQL (diuji pada versi 18): ENUM, CHECK, FK cascade, UNIQUE, row lock |
 | Frontend | React 19, Vite 8, TypeScript, Tailwind CSS 4, React Router 7, lucide-react |
 | Test | PHPUnit (93 test, termasuk uji race condition dengan proses paralel) |
-
-## Struktur
+| Deploy | Docker Compose di satu VM: Caddy (frontend + HTTPS otomatis + reverse proxy `/api`), Laravel API, PostgreSQL internal |
 
 ```
-SkillMatch Campus/
+SkillMatch-Campus/
 ├── backend/        Laravel API (app/Services: MatchScoringService, ApplicationService, ReviewService, CampaignService)
 ├── frontend/       React SPA (src/pages, src/components); arahan desain di frontend/DESIGN.md
 ├── database/       schema.sql dan seed.sql hasil export (dokumentasi; aplikasi memakai migrations)
-├── docs/           api.md dan koleksi Postman
-└── anti-slop/      audit UI dan laporan perbaikannya
+├── deploy/         Caddyfile, Dockerfile web, dan skrip backup server
+├── docs/           api.md, deploy-vps.md, koleksi Postman, brand, dan screenshot
+└── anti-slop/      audit kualitas UI (kontras, target sentuh, fokus keyboard) dan laporan perbaikannya
 ```
 
-## Prasyarat
+Spesifikasi produk lengkap ada di [`skillmatch-campus-final-integrated-plan.md`](skillmatch-campus-final-integrated-plan.md).
+
+## Setup lokal
+
+### Prasyarat
 
 - PHP 8.3+ dengan ekstensi `pdo_pgsql` (dikembangkan dengan 8.5)
 - Composer 2
 - Node.js 20+ (dikembangkan dengan 24)
 - PostgreSQL 14+ yang sedang berjalan
-
-## Setup lokal
 
 ### 1. Database
 
@@ -82,9 +168,15 @@ npm run dev
 
 Buka http://localhost:5173. Dev server Vite meneruskan `/api` ke `http://127.0.0.1:8000`, jadi `VITE_API_BASE_URL` boleh kosong. Kalau API di-deploy terpisah, isi `VITE_API_BASE_URL` di `frontend/.env` dengan URL API (mis. `https://api.contoh.ac.id`), lalu `npm run build`.
 
+### Deploy ke VPS
+
+Langkah lengkap (Docker Compose, HTTPS otomatis, backup harian, update satu baris) ada di [`docs/deploy-vps.md`](docs/deploy-vps.md).
+
+<a id="akun-demo"></a>
+
 ## Akun demo
 
-Semua akun seed memakai kata sandi `password`. Halaman Masuk juga punya tombol isi otomatis.
+Akun berikut dibuat oleh seeder di instalasi lokal. Semua akun seed memakai kata sandi `password`, dan halaman Masuk punya tombol isi otomatis.
 
 | Peran | Email | Catatan |
 |---|---|---|
@@ -93,7 +185,7 @@ Semua akun seed memakai kata sandi `password`. Halaman Masuk juga punya tombol i
 
 Data seed berisi 12 mahasiswa fiktif dari berbagai kampus `.ac.id`, 18 skill, 10 campaign dengan semua status, dan 21 lamaran yang sudah berskor.
 
-## Alur demo (PRD 8, happy path)
+### Alur demo (happy path)
 
 1. Masuk sebagai **Nadia**. Di Jelajahi ada panel "Rekomendasi untukmu".
 2. Buka **Inovasi Aplikasi Edukasi GEMASTIK**. Role UI/UX Designer menampilkan skor; klik "Lihat alasan skor".
@@ -117,6 +209,8 @@ Test memakai database `skillmatch_test` (lihat `backend/phpunit.xml`). Isinya:
 - integritas database (FK, cascade, UNIQUE, CHECK);
 - uji race condition yang menjalankan 4 proses PHP terpisah untuk menerima pelamar pada role 1 slot secara bersamaan.
 
+Selain itu, alur utama juga diuji lewat uji browser otomatis (Playwright, di luar repository ini).
+
 Frontend:
 
 ```bash
@@ -127,11 +221,12 @@ npm run lint    # oxlint
 
 ## Dokumentasi
 
-- `docs/api.md`: kontrak REST API, rumus skor, status, dan format error.
-- `docs/deploy-vps.md`: deploy ke VPS dengan Docker Compose (Caddy + Laravel + PostgreSQL, HTTPS otomatis), termasuk langkah untuk VM Azure for Students.
-- `docs/skillmatch-campus.postman_collection.json`: koleksi Postman siap impor. Panduan pemakaian langkah demi langkah ada di `docs/postman.md`.
+- [`docs/api.md`](docs/api.md): kontrak REST API, rumus skor, status, dan format error.
+- [`docs/deploy-vps.md`](docs/deploy-vps.md): deploy ke VPS dengan Docker Compose (Caddy + Laravel + PostgreSQL, HTTPS otomatis), termasuk langkah untuk VM Azure for Students.
+- [`docs/skillmatch-campus.postman_collection.json`](docs/skillmatch-campus.postman_collection.json): koleksi Postman siap impor. Panduan pemakaiannya ada di [`docs/postman.md`](docs/postman.md).
 - `database/schema.sql` dan `database/seed.sql`: export PostgreSQL dari `migrate:fresh --seed`. Bisa dimuat ke database kosong dengan `psql -d nama_db -f database/schema.sql`, lalu `psql -d nama_db -f database/seed.sql`.
-- `frontend/DESIGN.md`: token desain dan alasan tiap keputusan visual.
+- [`frontend/DESIGN.md`](frontend/DESIGN.md): token desain dan alasan tiap keputusan visual.
+- [`docs/brand/`](docs/brand/): logo dan filosofi desainnya.
 
 ## Keamanan dan privasi (PRD 16)
 
@@ -142,6 +237,7 @@ npm run lint    # oxlint
 - **Tautan eksternal:** URL portofolio dan workspace harus http/https, dan aplikasi meminta konfirmasi sebelum membuka tautan.
 - **Integritas data:** lamaran ganda dicegah oleh UNIQUE di database. Penerimaan pelamar memakai transaksi dan row lock agar kuota tidak terlampaui.
 - **Keadilan skor:** skor tidak memakai atribut sensitif dan tidak pernah menolak otomatis; keputusan akhir tetap di tangan creator.
+- **Data dan kredensial:** semua data demo bersifat sintetis. File `.env` dan kredensial tidak di-commit; yang ada hanya `.env.example` berisi nilai contoh. Aplikasi tidak mengirim email apa pun.
 
 ### Catatan `npm audit`
 
@@ -152,31 +248,18 @@ npm run lint    # oxlint
 - **Risikonya hanya di tool development.** `picomatch` dipakai Vite saat dev/build untuk mencocokkan pola file dari konfigurasi proyek sendiri. Paket ini tidak masuk bundle produksi; `npm ls picomatch --omit=dev` kosong.
 - **Tindak lanjut:** begitu `picomatch` merilis versi tertambal, jalankan `npm update`, atau tambahkan `"overrides": { "picomatch": "<versi tertambal>" }` di `frontend/package.json`.
 
-## Penggunaan AI dan kontribusi pihak ketiga
+## Tim
 
-Proyek ini dibangun dengan bantuan AI secara material. Rinciannya, sesuai ketentuan handbook lomba:
+Tim **Pocyoo**, semifinalis STACK 2026 (GDGoC ITB), Case 1: Smarter Campus and Learning.
 
-| Tool | Peran |
+| Nama | Peran |
 |---|---|
-| **DesainPakeAI** | Sumber design system (warna, tipografi, spacing, radius) dan prototype halaman Jelajahi yang dipakai sebagai arahan visual. Prototype diadaptasi ke stack ini; fitur prototype yang tidak ada di PRD sengaja tidak diambil (lihat `frontend/DESIGN.md`). |
+| [Shevanka Bagus Dwiyudi Kurniawan](https://github.com/Shevanka) | Team Leader & Backend Developer |
+| Melodia Bunga Chantika | UI/UX Designer & Presenter |
+| Mohammad Muzakki Romadhoni | Frontend Developer |
 
-**Peran tim:**
-- menyediakan dokumen kebutuhan produk (PRD);
-- menyetujui rencana per fase dan 17 asumsi implementasi;
-- menetapkan aturan bisnis, misalnya domain email `.ac.id`;
-- memberi koreksi UI (skill custom, editor availability berbasis checkbox hari);
-- memilih arahan desain dan memilih nomor temuan audit yang diperbaiki;
-- memutuskan versi dependensi;
-- memeriksa hasil setiap fase secara manual.
+## Pustaka dan aset pihak ketiga
 
-Tim tetap bertanggung jawab memahami, menguji, dan memperbaiki seluruh kode. Perilaku aplikasi diverifikasi lewat 93 test PHPUnit dan uji browser (Playwright, di luar repository ini), bukan hanya dari klaim AI.
-
-**Data dan kredensial:**
-- Semua data demo bersifat sintetis: 12 mahasiswa, campaign, dan lamaran fiktif. Domain kampus `.ac.id` dipakai hanya agar lolos validasi.
-- Aplikasi tidak mengirim email apa pun.
-- File `.env` dan kredensial tidak di-commit; yang ada hanya `.env.example` berisi nilai contoh.
-
-**Pustaka dan aset pihak ketiga:**
 - Laravel dan Laravel Sanctum (MIT)
 - PostgreSQL (PostgreSQL License)
 - React, React Router, Vite, Tailwind CSS (MIT)
@@ -185,9 +268,9 @@ Tim tetap bertanggung jawab memahami, menguji, dan memperbaiki seluruh kode. Per
 
 Daftar lengkap dependensi ada di `backend/composer.json` dan `frontend/package.json`. Setiap komponen pihak ketiga tetap mengikuti lisensinya masing-masing.
 
-## Di luar cakupan kode ini
+## Di luar cakupan repository ini
 
-Video demo, pitch deck, proposal, survei, dan usability test (PRD 0 dan 27) tidak dikerjakan di repository ini. Konfigurasi deploy ke VPS (Docker Compose) sudah tersedia; langkahnya ada di `docs/deploy-vps.md`. Fitur Should-have yang ditunda: simpan campaign, analytics, report/block, audit log terpisah, dan ringkasan AI.
+Video demo, pitch deck, proposal, survei, dan usability test disimpan di luar repository ini. Fitur Should-have yang ditunda: simpan campaign, analytics, report/block, audit log terpisah, dan ringkasan AI.
 
 ## Lisensi
 
