@@ -250,4 +250,68 @@ class ApplicationTest extends TestCase
         $this->assertSame(['Cocok sebagian'], $titles);
         $this->assertNotNull($low);
     }
+
+    // --- Skor di daftar Jelajahi ---
+
+    public function test_discovery_includes_my_match_and_sorts_by_score(): void
+    {
+        $make = function (int $creatorId, string $title, int $days) {
+            $c = Campaign::create([
+                'creator_id' => $creatorId, 'title' => $title, 'type' => 'Study Group', 'description' => 'x',
+                'registration_deadline' => now()->addDays($days), 'mode' => 'Online', 'status' => 'Open',
+            ]);
+            $c->roles()->create(['role_name' => 'Role '.$title, 'slots_needed' => 1]);
+        };
+        $make($this->creator->user_id, 'Cocok sebagian', 1); // deadline paling dekat, skor lebih rendah
+        $make($this->applicant->user_id, 'Milik sendiri', 1);
+
+        // Tamu: tanpa skor, dan sort=match memakai urutan deadline.
+        $guest = $this->getJson('/api/campaigns?sort=match')->assertOk()->assertJsonPath('data.0.my_match', null);
+        $this->assertSame('Tim Hackathon', $guest->json('data.2.title'));
+
+        Sanctum::actingAs($this->applicant);
+        $res = $this->getJson('/api/campaigns?sort=match')->assertOk()->assertJsonPath('meta.total', 3);
+        $this->assertSame(['Tim Hackathon', 'Cocok sebagian', 'Milik sendiri'], array_column($res->json('data'), 'title'));
+        $res->assertJsonPath('data.0.my_match.role_id', $this->role->role_id)
+            ->assertJsonPath('data.0.my_match.score', 98)
+            ->assertJsonPath('data.0.my_match.application_status', null)
+            ->assertJsonPath('data.0.my_match.reasons.0.component', 'skill')
+            ->assertJsonPath('data.2.my_match', null);
+
+        // Urutan lain tetap membawa skor.
+        $this->getJson('/api/campaigns')->assertJsonPath('data.2.my_match.score', 98);
+    }
+
+    public function test_discovery_my_match_follows_applied_role_and_skips_full_and_withdrawn(): void
+    {
+        $other = $this->campaign->roles()->create(['role_name' => 'Role lain', 'slots_needed' => 1]);
+        $strict = $this->campaign->roles()->create(['role_name' => 'Role strict', 'slots_needed' => 1, 'strict_required_skills' => true]);
+        $strict->skills()->attach(Skill::create(['skill_name' => 'Rust'])->skill_id, ['minimum_proficiency' => 'Beginner', 'is_required' => true]);
+        Sanctum::actingAs($this->applicant);
+        $match = fn () => $this->getJson('/api/campaigns?sort=match')->assertOk()->json('data.0.my_match');
+
+        $app = Application::create(['role_id' => $this->role->role_id, 'applicant_id' => $this->applicant->user_id]);
+        $this->assertSame([$this->role->role_id, 'Pending'], [$match()['role_id'], $match()['application_status']]);
+
+        $app->update(['application_status' => 'Withdrawn']);
+        $this->assertSame([$other->role_id, null], [$match()['role_id'], $match()['application_status']]);
+
+        Application::create(['role_id' => $other->role_id, 'applicant_id' => $this->completeUser('penuh@student.pens.ac.id')->user_id, 'application_status' => 'Accepted']);
+        $this->assertSame($strict->role_id, $match()['role_id']);
+    }
+
+    public function test_sort_by_match_is_paginated(): void
+    {
+        for ($i = 0; $i < 13; $i++) {
+            $c = Campaign::create([
+                'creator_id' => $this->creator->user_id, 'title' => "C$i", 'type' => 'Study Group', 'description' => 'x',
+                'registration_deadline' => now()->addDays(5), 'mode' => 'Online', 'status' => 'Open',
+            ]);
+            $c->roles()->create(['role_name' => 'R', 'slots_needed' => 1]);
+        }
+        Sanctum::actingAs($this->applicant);
+
+        $this->getJson('/api/campaigns?sort=match')->assertJsonCount(12, 'data')->assertJsonPath('meta.last_page', 2)->assertJsonPath('data.0.title', 'Tim Hackathon');
+        $this->getJson('/api/campaigns?sort=match&page=2')->assertJsonCount(2, 'data')->assertJsonPath('meta.current_page', 2);
+    }
 }

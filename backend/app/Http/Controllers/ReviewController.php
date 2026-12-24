@@ -25,6 +25,7 @@ class ReviewController extends Controller
         abort_unless($campaign->isOwnedBy($request->user()), 403, 'Hanya creator campaign yang dapat melihat daftar pelamar.');
 
         $campaign->load([
+            'roles.skills',
             'roles.applications' => fn ($q) => $q->orderByRaw('match_score DESC NULLS LAST')->orderBy('applied_at')->orderBy('application_id'),
             'roles.applications.applicant.skills',
             'roles.applications.applicant.portfolios',
@@ -41,6 +42,12 @@ class ReviewController extends Controller
                 'accepted_count' => $accepted,
                 'remaining_slots' => max(0, $role->slots_needed - $accepted),
                 'screening_question' => $role->screening_question,
+                'skills' => $role->skills->sortByDesc('pivot.is_required')->values()->map(fn ($s) => [
+                    'skill_id' => $s->skill_id,
+                    'skill_name' => $s->skill_name,
+                    'minimum_proficiency' => $s->pivot->minimum_proficiency->value,
+                    'is_required' => $s->pivot->is_required,
+                ]),
                 'applications' => $role->applications->map(fn (Application $a) => $this->applicationRow($a))->values(),
             ];
         });

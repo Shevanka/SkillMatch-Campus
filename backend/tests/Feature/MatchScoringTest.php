@@ -193,6 +193,7 @@ class MatchScoringTest extends TestCase
         $this->assertTrue($match['strict_unmet']);
         foreach ($match['reasons'] as $reason) {
             $this->assertContains($reason['status'], ['ok', 'partial', 'missing']);
+            $this->assertArrayHasKey($reason['component'], MatchScoringService::WEIGHTS);
         }
     }
 }

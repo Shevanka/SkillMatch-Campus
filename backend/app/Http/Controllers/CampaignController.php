@@ -9,11 +9,15 @@ use App\Http\Resources\CampaignResource;
 use App\Http\Resources\CampaignRoleResource;
 use App\Http\Resources\CampaignSummaryResource;
 use App\Models\Campaign;
+use App\Models\User;
 use App\Services\CampaignService;
+use App\Services\MatchScoringService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
 class CampaignController extends Controller
@@ -25,7 +29,9 @@ class CampaignController extends Controller
         'completed' => CampaignStatus::Completed,
     ];
 
-    public function __construct(private CampaignService $service) {}
+    private const PER_PAGE = 12;
+
+    public function __construct(private CampaignService $service, private MatchScoringService $scoring) {}
 
     /** Discovery: search + filter keyword, type, skill, mode, deadline, status (PRD 6.2). */
     public function index(Request $request): AnonymousResourceCollection
@@ -37,7 +43,7 @@ class CampaignController extends Controller
             'mode' => ['nullable', Rule::enum(CollaborationMode::class)],
             'deadline_before' => ['nullable', 'date'],
             'status' => ['nullable', Rule::in([...array_keys(self::STATUS_FILTERS), 'all'])],
-            'sort' => ['nullable', Rule::in(['deadline', 'newest'])],
+            'sort' => ['nullable', Rule::in(['deadline', 'newest', 'match'])],
         ]);
 
         $query = $this->withSummaryRelations(Campaign::query())
@@ -66,11 +72,42 @@ class CampaignController extends Controller
             $query->where('registration_deadline', '<=', \Illuminate\Support\Carbon::parse($filters['deadline_before'])->endOfDay());
         }
 
-        ($filters['sort'] ?? 'deadline') === 'newest'
+        $sort = $filters['sort'] ?? 'deadline';
+        $sort === 'newest'
             ? $query->orderByDesc('created_at')->orderByDesc('campaign_id')
             : $query->orderBy('registration_deadline')->orderBy('campaign_id');
 
-        return CampaignSummaryResource::collection($query->paginate(12)->withQueryString());
+        $user = $request->user('sanctum');
+        if ($user && $sort === 'match') {
+            // Skor dihitung di PHP, jadi seluruh hasil filter diurutkan dulu lalu dipotong per halaman.
+            // Urutan deadline di atas tetap berlaku untuk skor yang sama.
+            $all = $this->attachMatches($query->get(), $user)->sortByDesc(fn ($c) => $c->getRelation('myMatch')['score'] ?? -1);
+            $page = LengthAwarePaginator::resolveCurrentPage();
+
+            return CampaignSummaryResource::collection(new LengthAwarePaginator(
+                $all->forPage($page, self::PER_PAGE)->values(), $all->count(), self::PER_PAGE, $page,
+                ['path' => $request->url(), 'query' => $request->query()],
+            ));
+        }
+
+        $campaigns = $query->paginate(self::PER_PAGE)->withQueryString();
+        if ($user) {
+            $this->attachMatches($campaigns->getCollection(), $user);
+        }
+
+        return CampaignSummaryResource::collection($campaigns);
+    }
+
+    /** Menempelkan skor role terbaik milik pengguna ke setiap campaign (null untuk campaign sendiri). */
+    private function attachMatches(Collection $campaigns, User $user): Collection
+    {
+        $campaigns->load('meetingSlots');
+        $applications = $user->applications()->get()->keyBy('role_id');
+
+        return $campaigns->each(fn ($c) => $c->setRelation(
+            'myMatch',
+            $c->isOwnedBy($user) ? null : $this->scoring->bestRole($user, $c, $applications),
+        ));
     }
 
     public function mine(Request $request): AnonymousResourceCollection

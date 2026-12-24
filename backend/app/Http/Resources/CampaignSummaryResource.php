@@ -22,6 +22,7 @@ class CampaignSummaryResource extends JsonResource
         return [
             'campaign_id' => $this->campaign_id,
             'title' => $this->title,
+            'description' => $this->description,
             'type' => $this->type->value,
             'status' => $this->status->value,
             'effective_status' => $this->effectiveStatus()->value,
@@ -40,6 +41,8 @@ class CampaignSummaryResource extends JsonResource
             'total_remaining_slots' => $remaining,
             'skills' => $skills->pluck('name')->take(6),
             'is_owner' => $isOwner,
+            // Skor pengguna yang login; null untuk tamu dan campaign milik sendiri.
+            'my_match' => $this->relationLoaded('myMatch') ? $this->getRelation('myMatch') : null,
             'active_applications_count' => $this->when($isOwner, fn () => $roles->sum(fn ($r) => (int) $r->active_applications_count)),
             'created_at' => $this->created_at->toIso8601String(),
         ];

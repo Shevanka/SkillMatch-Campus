@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Enums\ApplicationStatus;
 use App\Enums\CollaborationGoal;
 use App\Enums\CollaborationMode;
 use App\Enums\ProficiencyLevel;
+use App\Models\Campaign;
 use App\Models\CampaignRole;
 use App\Models\User;
 use App\Support\Days;
@@ -50,7 +52,7 @@ class MatchScoringService
     public function __construct(private readonly ProfileCompleteness $completeness) {}
 
     /**
-     * @return array{score: float, components: array<string, array>, reasons: list<array{status: string, text: string}>, strict_unmet: bool, version: int}
+     * @return array{score: float, components: array<string, array>, reasons: list<array{status: string, text: string, component: string}>, strict_unmet: bool, version: int}
      */
     public function score(User $user, CampaignRole $role): array
     {
@@ -78,7 +80,9 @@ class MatchScoringService
             $points = round($value * $weight, 2);
             $total += $value * $weight;
             $components[$key] = ['label' => $label, 'weight' => $weight, 'value' => round($value, 4), 'points' => $points];
-            array_push($reasons, ...$parts[$key]['reasons']);
+            foreach ($parts[$key]['reasons'] as $reason) {
+                $reasons[] = [...$reason, 'component' => $key];
+            }
         }
 
         return [
@@ -88,6 +92,36 @@ class MatchScoringService
             'reasons' => $reasons,
             'strict_unmet' => $role->strict_required_skills && $parts['skill']['required_missing'] > 0,
         ];
+    }
+
+    /**
+     * Role paling cocok di satu campaign, untuk daftar Jelajahi.
+     * Role yang sedang dilamar didahulukan. Selain itu dipilih dari role yang masih bisa dilamar;
+     * role strict yang belum terpenuhi hanya dipakai bila tidak ada pilihan lain.
+     *
+     * @param  Collection  $applications  lamaran pengguna, key = role_id
+     */
+    public function bestRole(User $user, Campaign $campaign, Collection $applications): ?array
+    {
+        $roles = $campaign->roles->sortBy('role_id');
+        $active = $roles->first(fn ($r) => in_array($applications->get($r->role_id)?->application_status, [
+            ApplicationStatus::Pending, ApplicationStatus::Reviewed, ApplicationStatus::Accepted,
+        ], true));
+        $available = $roles->filter(fn ($r) => (int) $r->accepted_count < $r->slots_needed && ! $applications->has($r->role_id));
+        $candidates = $active ? collect([$active]) : ($available->isEmpty() ? $roles : $available);
+
+        $best = $candidates
+            ->map(fn ($role) => ['role' => $role, 'match' => $this->score($user, $role->setRelation('campaign', $campaign))])
+            ->sortBy([['match.strict_unmet', 'asc'], ['match.score', 'desc']])
+            ->first();
+
+        return $best ? [
+            'role_id' => $best['role']->role_id,
+            'role_name' => $best['role']->role_name,
+            'score' => $best['match']['score'],
+            'reasons' => $best['match']['reasons'],
+            'application_status' => $active ? $applications->get($active->role_id)->application_status->value : null,
+        ] : null;
     }
 
     /** Skill Match = 80% wajib + 20% opsional; bila salah satu kelompok kosong, kelompok lain 100% (asumsi #6). */

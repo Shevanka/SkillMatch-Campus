@@ -53,7 +53,7 @@ Aturan bisnis yang gagal memakai kunci `errors.application`, `errors.profile`, `
 
 | Method | Path | Auth | Keterangan |
 |---|---|---|---|
-| GET | `/campaigns` | - | Filter: `q, type, skill_id, mode, deadline_before (YYYY-MM-DD), status (open/closed/in_progress/completed/all, default open), sort (deadline/newest), page`. 12 per halaman. Draft tidak pernah tampil |
+| GET | `/campaigns` | - | Filter: `q, type, skill_id, mode, deadline_before (YYYY-MM-DD), status (open/closed/in_progress/completed/all, default open), sort (deadline/newest/match), page`. 12 per halaman. Draft tidak pernah tampil. Bila login, tiap item berisi `my_match: { role_id, role_name, score, reasons[], application_status }` untuk role paling cocok (null untuk campaign sendiri dan tamu). `sort=match` mengurutkan dari skor tertinggi; untuk tamu sama dengan `deadline` |
 | GET | `/campaigns/{id}` | opsional | Detail: role, skill, sisa slot, `is_owner`, `has_team`, `is_team_member`. Draft milik orang lain → 404 |
 | GET | `/me/campaigns` | ✓ | Semua campaign milik saya, termasuk Draft |
 | POST | `/campaigns` | ✓ | Dibuat sebagai Draft. Wajib profil minimum lengkap dan minimal 1 role. Lihat contoh body di bawah |
@@ -120,12 +120,14 @@ Bentuk `match` (juga `match_explanation` yang tersimpan):
     "completeness": { "label": "Kelengkapan profil", "weight": 5, "value": 1, "points": 5 }
   },
   "reasons": [
-    { "status": "ok", "text": "1 dari 1 skill wajib terpenuhi" },
-    { "status": "missing", "text": "Belum tersedia Sabtu 09.00–12.00" }
+    { "status": "ok", "text": "1 dari 1 skill wajib terpenuhi", "component": "skill" },
+    { "status": "missing", "text": "Belum tersedia Sabtu 09.00–12.00", "component": "schedule" }
   ],
   "strict_unmet": false
 }
 ```
+
+`reasons[].component` belum ada pada `match_explanation` lama yang tersimpan sebelum redesign v2.
 
 ### Rumus skor (PRD 7)
 
@@ -142,7 +144,7 @@ Bentuk `match` (juga `match_explanation` yang tersimpan):
 
 | Method | Path | Auth | Keterangan |
 |---|---|---|---|
-| GET | `/campaigns/{id}/applications` | ✓ creator | Pelamar per role, diurutkan dari skor tertinggi, beserta profil publik, skill, portofolio, motivasi, dan alasan skor |
+| GET | `/campaigns/{id}/applications` | ✓ creator | Pelamar per role (beserta `skills` minimum role), diurutkan dari skor tertinggi, beserta profil publik, skill, portofolio, motivasi, dan alasan skor |
 | PATCH | `/applications/{id}/review` | ✓ creator | Pending → Reviewed, pelamar diberi notifikasi |
 | PATCH | `/applications/{id}/accept` | ✓ creator | Transaksi dengan row lock (PRD 11.7): cek kuota, buat tim bila belum ada (creator ikut menjadi anggota), tambah anggota, kirim notifikasi, campaign menjadi In Progress bila semua role penuh. Role penuh → 422 |
 | PATCH | `/applications/{id}/reject` | ✓ creator | Pending/Reviewed → Rejected, pelamar diberi notifikasi |
