@@ -7,7 +7,7 @@ const variants: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-on-primary hover:bg-primary-hover',
   secondary: 'border border-control bg-surface text-ink hover:border-ink-muted hover:bg-muted',
   danger: 'bg-danger text-on-primary hover:opacity-90',
-  ghost: 'text-ink-muted hover:bg-muted hover:text-ink',
+  ghost: 'text-ink hover:bg-muted',
 }
 
 const sizes: Record<ButtonSize, string> = {
@@ -20,7 +20,7 @@ const sizes: Record<ButtonSize, string> = {
 /** Kelas tombol, dipakai oleh <Button> dan juga <Link> yang tampil sebagai tombol. */
 export const buttonClass = (variant: ButtonVariant = 'primary', size: ButtonSize = 'md', extra?: string) =>
   cx(
-    'inline-flex select-none items-center justify-center gap-2 rounded-control font-semibold transition-colors',
+    'inline-flex max-w-full select-none items-center justify-center gap-2 whitespace-nowrap rounded-control font-semibold transition-colors',
     'active:translate-y-px disabled:translate-y-0 disabled:opacity-50',
     variants[variant],
     sizes[size],

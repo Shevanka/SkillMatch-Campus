@@ -4,7 +4,7 @@ import { deadlineHint, fmtDateTime, typeLabel } from '../lib/constants'
 import { useApi } from '../lib/useApi'
 import { usePageTitle } from '../lib/usePageTitle'
 import type { CampaignStatus, CampaignSummary } from '../types'
-import { StatusBadge } from '../components/CampaignCard'
+import { StatusBadge } from '../components/CampaignList'
 import { EmptyState, Loading, PageError, SlotDots } from '../components/ui'
 import { buttonClass } from '../lib/style'
 

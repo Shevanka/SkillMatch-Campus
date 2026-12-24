@@ -7,13 +7,14 @@
 @theme {
   --color-*: initial;
 
-  --color-canvas: #f5f6f2;
+  /* Semua netral memakai hue 105 agar satu keluarga dengan hijau primary. */
+  --color-canvas: #f3f6f2;
   --color-surface: #ffffff;
-  --color-muted: #eef0ea;
-  --color-line: #e0e2da;
-  --color-line-strong: #c9ccc2;
+  --color-muted: #ecf0ea;
+  --color-line: #dce2da;
+  --color-line-strong: #c5ccc2;
   /* Batas input: 3,2:1 di atas surface (WCAG 1.4.11). */
-  --color-control: #8a9286;
+  --color-control: #899286;
   --color-ink: #1a2018;
   --color-ink-muted: #5c6559;
   /* Hanya untuk elemen non-teks: 3,8:1, tidak cukup untuk teks. */
@@ -21,7 +22,7 @@
 
   --color-primary: #1f4d3c;
   --color-primary-hover: #173b2e;
-  --color-primary-soft: #dfeae2;
+  --color-primary-soft: #dfeae6;
   --color-on-primary: #f7faf6;
   --color-accent: #b4522a;
   /* Teks aksen di atas accent-soft (5,5:1). */
@@ -42,12 +43,15 @@
   --radius-card: 14px;
   --radius-pill: 999px;
 
+  /* Teks 12-13px memakai Medium: Regular terlalu tipis di ukuran ini. */
   --text-caption: 12px;
   --text-caption--line-height: 1.4;
+  --text-caption--font-weight: 500;
   --text-label: 13px;
   --text-label--line-height: 1.3;
   --text-body-sm: 13px;
   --text-body-sm--line-height: 1.5;
+  --text-body-sm--font-weight: 500;
   --text-body: 14px;
   --text-body--line-height: 1.55;
   --text-heading-sm: 16px;
@@ -68,18 +72,18 @@
 
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --color-canvas: #121612;
-    --color-surface: #1a1f19;
-    --color-muted: #242a23;
-    --color-line: #2f362e;
-    --color-line-strong: #3e463c;
+    --color-canvas: #131612;
+    --color-surface: #1b1f19;
+    --color-muted: #252a23;
+    --color-line: #30362e;
+    --color-line-strong: #3f463c;
     --color-control: #6e786b;
-    --color-ink: #e7ebe4;
-    --color-ink-muted: #a9b2a5;
+    --color-ink: #e6ebe4;
+    --color-ink-muted: #a8b2a5;
     --color-ink-subtle: #8e978a;
     --color-primary: #86c4a2;
     --color-primary-hover: #9fd2b6;
-    --color-primary-soft: #1e3a2d;
+    --color-primary-soft: #1e3a2b;
     --color-on-primary: #0f1a14;
     --color-accent: #e59872;
     --color-accent-ink: #e59872;
@@ -132,6 +136,14 @@
   input[type="checkbox"],
   input[type="radio"] {
     accent-color: var(--color-primary);
+  }
+
+  /* Panah dropdown yang sama di semua browser. */
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237c857a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 10px center;
+    background-repeat: no-repeat;
   }
 
   ::placeholder {

@@ -10,11 +10,12 @@ import SkillPicker, { type SkillChoice } from '../components/SkillPicker'
 import { Check, Circle } from 'lucide-react'
 import { Alert, Badge, Button, Card, Checkbox, Field, Input, Select, Textarea } from '../components/ui'
 import { usePageTitle } from '../lib/usePageTitle'
+import { useConfirm } from '../lib/confirm'
 import { errorMessage, fieldErrors } from '../lib/errors'
 import ExternalLink from '../components/ExternalLink'
 
 export default function ProfileEdit() {
-  usePageTitle('Profil & skill')
+  usePageTitle('Profil dan skill')
   const { user } = useAuth()
   const location = useLocation()
   const welcome = (location.state as { welcome?: boolean } | null)?.welcome
@@ -25,7 +26,7 @@ export default function ProfileEdit() {
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_296px]">
       <div className="flex min-w-0 flex-col gap-6">
         <div>
-          <h1 className="text-heading-lg font-bold text-ink">Profil & skill</h1>
+          <h1 className="text-heading-lg font-bold text-ink">Profil dan skill</h1>
           <p className="mt-1 text-body text-ink-muted">Profil yang lengkap membantu creator menilai kecocokan Anda.</p>
         </div>
         {welcome && <Alert tone="success">Akun berhasil dibuat. Lengkapi profil minimum agar dapat membuat dan melamar campaign.</Alert>}
@@ -317,6 +318,7 @@ function PortfolioSection() {
   const { user, setUser } = useAuth()
   const me = user!
   const empty = { title: '', description: '', project_url: '', project_date: '' }
+  const confirm = useConfirm()
   const [form, setForm] = useState(empty)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
@@ -343,7 +345,7 @@ function PortfolioSection() {
   }
 
   async function remove(id: number) {
-    if (!window.confirm('Hapus portofolio ini?')) return
+    if (!(await confirm({ title: 'Hapus portofolio ini?', action: 'Hapus portofolio', danger: true }))) return
     setBusy(true)
     try {
       setUser(await api<Me>(`/me/portfolios/${id}`, { method: 'DELETE' }))

@@ -34,7 +34,7 @@ export default function Landing() {
           </p>
           <div className="flex flex-wrap gap-3">
             <Link to="/campaigns" className={buttonClass('primary')}>
-              Cari tim yang butuh skill-mu
+              Cari tim yang butuh skill Anda
             </Link>
             <Link to={user ? '/campaigns/new' : '/register'} className={buttonClass('secondary')}>
               {user ? 'Buka rekrutmen tim' : 'Daftar dengan email kampus'}
@@ -87,14 +87,14 @@ export default function Landing() {
               ))}
             </ul>
           )}
-          <p className="text-caption text-ink-muted">Titik terisi menandai slot yang sudah diisi anggota tim.</p>
+          <p className="text-caption text-ink-muted">Titik penuh menandai slot yang sudah diisi anggota tim.</p>
         </section>
       </section>
 
       <section aria-labelledby="profile-heading" className="grid gap-6 border-t border-line pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <div>
           <h2 id="profile-heading" className="text-heading-md font-bold text-ink">
-            Yang dilihat creator dari profilmu
+            Yang dilihat creator dari profil Anda
           </h2>
           <p className="mt-2 text-body text-ink-muted">Email kampus tidak pernah ditampilkan di profil publik.</p>
         </div>

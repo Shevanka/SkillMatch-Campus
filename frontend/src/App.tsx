@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import ConfirmProvider from './components/ConfirmProvider'
 import Layout from './components/Layout'
 import RequireAuth from './components/RequireAuth'
 import { AuthProvider } from './context/AuthContext'
@@ -20,29 +21,31 @@ import TeamWorkspace from './pages/TeamWorkspace'
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<Landing />} />
-            <Route path="login" element={<Login />} />
-            <Route path="register" element={<Register />} />
-            <Route path="campaigns" element={<Discover />} />
-            <Route path="campaigns/:id" element={<CampaignDetail />} />
-            <Route element={<RequireAuth />}>
-              <Route path="profile/edit" element={<ProfileEdit />} />
-              <Route path="users/:id" element={<PublicProfile />} />
-              <Route path="campaigns/new" element={<CampaignForm />} />
-              <Route path="campaigns/:id/edit" element={<CampaignForm />} />
-              <Route path="me/campaigns" element={<MyCampaigns />} />
-              <Route path="me/applications" element={<MyApplications />} />
-              <Route path="campaigns/:id/applicants" element={<Applicants />} />
-              <Route path="campaigns/:id/team" element={<TeamWorkspace />} />
-              <Route path="notifications" element={<Notifications />} />
+      <ConfirmProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route index element={<Landing />} />
+              <Route path="login" element={<Login />} />
+              <Route path="register" element={<Register />} />
+              <Route path="campaigns" element={<Discover />} />
+              <Route path="campaigns/:id" element={<CampaignDetail />} />
+              <Route element={<RequireAuth />}>
+                <Route path="profile/edit" element={<ProfileEdit />} />
+                <Route path="users/:id" element={<PublicProfile />} />
+                <Route path="campaigns/new" element={<CampaignForm />} />
+                <Route path="campaigns/:id/edit" element={<CampaignForm />} />
+                <Route path="me/campaigns" element={<MyCampaigns />} />
+                <Route path="me/applications" element={<MyApplications />} />
+                <Route path="campaigns/:id/applicants" element={<Applicants />} />
+                <Route path="campaigns/:id/team" element={<TeamWorkspace />} />
+                <Route path="notifications" element={<Notifications />} />
+              </Route>
+              <Route path="*" element={<NotFound />} />
             </Route>
-            <Route path="*" element={<NotFound />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+          </Routes>
+        </BrowserRouter>
+      </ConfirmProvider>
     </AuthProvider>
   )
 }

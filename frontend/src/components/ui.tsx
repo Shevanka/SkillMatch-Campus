@@ -156,14 +156,14 @@ export function Badge({ children, className }: { children: ReactNode; className?
 }
 
 /**
- * Motif identitas: satu titik per slot role. Terisi = sudah ada anggota diterima.
+ * Motif identitas: satu titik per slot role. Garis = masih kosong, penuh = sudah ada anggota diterima.
  */
 export function SlotDots({ filled, total, className }: { filled: number; total: number; className?: string }) {
   const shown = Math.min(total, 12)
   return (
-    <span className={cx('inline-flex items-center gap-[3px]', className)} aria-hidden="true">
+    <span className={cx('inline-flex items-center gap-1', className)} aria-hidden="true">
       {Array.from({ length: shown }).map((_, i) => (
-        <span key={i} className={cx('size-[7px] rounded-pill', i < filled ? 'bg-primary' : 'bg-line-strong')} />
+        <span key={i} className={cx('size-2 rounded-pill', i < filled ? 'bg-primary' : 'border-[1.5px] border-control')} />
       ))}
       {total > shown && <span className="ml-0.5 text-caption text-ink-muted">+{total - shown}</span>}
     </span>

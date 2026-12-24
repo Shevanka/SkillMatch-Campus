@@ -77,13 +77,18 @@ export function deadlineHint(iso: string): string {
   return `${days} hari lagi`
 }
 
-/** Warna teks deadline: merah bila 3 hari atau kurang, kuning bila 10 hari atau kurang. */
-export function deadlineTone(iso: string): string {
-  const d = daysLeft(iso)
-  if (d <= 3) return 'text-danger'
-  if (d <= 10) return 'text-warning'
-  return 'text-ink-muted'
+/** Kalimat utuh untuk tempat tanpa label "Ditutup", mis. "Ditutup 7 hari lagi". */
+export function closesText(iso: string): string {
+  const ms = new Date(iso).getTime() - Date.now()
+  if (ms < 0) return 'Pendaftaran sudah ditutup'
+  const days = Math.floor(ms / 86_400_000)
+  if (days === 0) return 'Ditutup hari ini'
+  if (days === 1) return 'Ditutup besok'
+  return `Ditutup ${days} hari lagi`
 }
+
+/** Merah hanya saat benar-benar mendesak (3 hari atau kurang); teksnya selalu menyebut sisa hari. */
+export const deadlineTone = (iso: string) => (daysLeft(iso) <= 3 ? 'text-danger' : 'text-ink-muted')
 
 /** ISO -> nilai input datetime-local (waktu lokal). */
 export function toLocalInput(iso: string): string {
@@ -108,12 +113,8 @@ export const APPLICATION_STATUS_COLOR: Record<ApplicationStatus, string> = {
   Withdrawn: 'bg-muted text-ink-muted',
 }
 
-/** Warna skor kecocokan: tinggi >= 75, sedang >= 55, selain itu rendah. */
-export function scoreTone(score: number): { text: string; bg: string; label: string } {
-  if (score >= 75) return { text: 'text-success', bg: 'bg-success-soft', label: 'Kecocokan tinggi' }
-  if (score >= 55) return { text: 'text-warning', bg: 'bg-warning-soft', label: 'Kecocokan sedang' }
-  return { text: 'text-danger', bg: 'bg-danger-soft', label: 'Kecocokan rendah' }
-}
+/** Mulai skor ini campaign masuk kelompok "Cocok dengan profil Anda". */
+export const GOOD_MATCH = 55
 
 /** Skor ditampilkan sebagai bilangan bulat; nilai persis tetap tersimpan di API. */
 export const fmtScore = (n: number) => String(Math.round(n))

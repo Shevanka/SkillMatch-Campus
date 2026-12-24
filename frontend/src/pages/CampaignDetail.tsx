@@ -1,15 +1,17 @@
 import { useState } from 'react'
+import { ArrowLeft, Check } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import ApplyDialog from '../components/ApplyDialog'
-import MatchBreakdown, { ScorePill } from '../components/MatchBreakdown'
+import MatchBreakdown, { MatchBar, Score } from '../components/MatchBreakdown'
 import { api } from '../api/client'
-import { APPLICATION_STATUS_COLOR, APPLICATION_STATUS_LABEL, STATUS_LABEL, deadlineHint, deadlineTone, fmtDate, fmtDateTime, fmtTime, levelColor, typeLabel } from '../lib/constants'
+import { APPLICATION_STATUS_COLOR, APPLICATION_STATUS_LABEL, PROFICIENCIES, STATUS_LABEL, closesText, deadlineHint, deadlineTone, fmtDate, fmtDateTime, fmtTime, typeLabel } from '../lib/constants'
 import { usePageTitle } from '../lib/usePageTitle'
+import { useConfirm } from '../lib/confirm'
 import { errorMessage, fieldErrors } from '../lib/errors'
 import { useApi } from '../lib/useApi'
-import type { CampaignDetail as Detail, CampaignRole, CampaignStatus, MatchPreview, RoleMatchPreview } from '../types'
-import { StatusBadge } from '../components/CampaignCard'
+import type { CampaignDetail as Detail, CampaignRole, CampaignStatus, MatchPreview, RoleMatchPreview, Skill } from '../types'
+import { StatusBadge } from '../components/CampaignList'
 import { Alert, Badge, Button, Card, Loading, PageError, SlotDots } from '../components/ui'
 import { buttonClass, cx } from '../lib/style'
 
@@ -33,139 +35,180 @@ export default function CampaignDetail() {
   const preview = useApi<MatchPreview>(user && c && !c.is_owner ? `/campaigns/${id}/match` : null)
   const [applying, setApplying] = useState<CampaignRole | null>(null)
   const [appliedRole, setAppliedRole] = useState<string | null>(null)
+  // undefined = belum dipilih (buka role teratas), null = semua ditutup.
+  const [openRole, setOpenRole] = useState<number | null | undefined>(undefined)
+  const location = useLocation()
 
   if (error) return <PageError error={error} onRetry={reload} />
   if (!c) return <Loading />
 
+  const matchOf = (r: CampaignRole) => preview.data?.roles.find((p) => p.role_id === r.role_id)
+  // Role dengan skor tertinggi lebih dulu; tamu dan creator melihat urutan asli.
+  const roles = preview.data ? [...c.roles].sort((x, y) => (matchOf(y)?.match.score ?? 0) - (matchOf(x)?.match.score ?? 0)) : c.roles
+  const openId = openRole === undefined && preview.data ? roles[0]?.role_id : openRole
+  const openedRole = roles.find((r) => r.role_id === openId)
+  const canApplyOpened = openedRole !== undefined && matchOf(openedRole)?.can_apply === true
+  const freeSlots = new Set(preview.data?.roles[0]?.match.reasons.filter((r) => r.status === 'ok').map((r) => r.text))
+
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_296px]">
-      <div className="flex min-w-0 flex-col gap-5">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge>{typeLabel(c.type)}</Badge>
-            <StatusBadge status={c.effective_status} />
-          </div>
-          <h1 className="mt-2 text-heading-lg font-bold text-ink">{c.title}</h1>
-          <p className="mt-1 text-body text-ink-muted">
-            Dibuat oleh{' '}
-            <Link to={`/users/${c.creator.user_id}`} className="font-semibold text-primary underline-offset-2 hover:underline pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center">
-              {c.creator.full_name}
-            </Link>
-            {c.creator.study_program && <span> · {c.creator.study_program}</span>}
-          </p>
-        </div>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col items-start gap-2">
+        <Link to="/campaigns" className="inline-flex min-h-11 items-center gap-2 text-label font-semibold text-ink-muted hover:text-ink">
+          <ArrowLeft size={16} aria-hidden="true" />
+          Kembali ke Jelajahi
+        </Link>
+        <h1 className="text-heading-lg font-bold text-ink">{c.title}</h1>
+        <p className="text-body text-ink-muted">
+          {typeLabel(c.type)} yang dibuka oleh{' '}
+          <Link to={`/users/${c.creator.user_id}`} className="font-semibold text-primary underline-offset-2 hover:underline">
+            {c.creator.full_name}
+          </Link>
+          {c.creator.study_program && `, ${c.creator.study_program}`}.
+          {c.is_accepting_applications && <span className="xl:hidden"> {closesText(c.registration_deadline)}.</span>}
+        </p>
+        {c.effective_status !== 'Open' && <StatusBadge status={c.effective_status} />}
+      </div>
 
-        <ClosedNotice c={c} />
+      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <ClosedNotice c={c} />
 
-        {c.is_team_member && (
-          <Alert
-            tone="success"
-            action={
-              <Link to={`/campaigns/${c.campaign_id}/team`} className={buttonClass('primary', 'sm')}>
-                Buka workspace tim
-              </Link>
-            }
-          >
-            Anda anggota tim campaign ini.
-          </Alert>
-        )}
-
-        {appliedRole && (
-          <Alert
-            tone="success"
-            action={
-              <Link to="/me/applications" className={buttonClass('secondary', 'sm')}>
-                Lihat Lamaran saya
-              </Link>
-            }
-          >
-            Lamaran untuk {appliedRole} terkirim dengan status Menunggu.
-          </Alert>
-        )}
-        {preview.error != null && <Alert tone="warning" action={<Button variant="secondary" size="sm" onClick={preview.reload}>Coba lagi</Button>}>Skor kecocokan gagal dimuat.</Alert>}
-
-        {c.is_owner && <OwnerPanel campaign={c} onChange={setData} />}
-
-        <Card as="section">
-          <h2 className="text-heading-sm font-semibold text-ink">Tentang campaign</h2>
-          <p className="mt-2 whitespace-pre-line text-ink">{c.description}</p>
-          {c.expected_output && (
-            <>
-              <h3 className="mt-4 text-label font-semibold text-ink">Target / output</h3>
-              <p className="mt-1 whitespace-pre-line text-ink">{c.expected_output}</p>
-            </>
+          {c.is_team_member && (
+            <Alert
+              tone="success"
+              action={
+                <Link to={`/campaigns/${c.campaign_id}/team`} className={buttonClass('primary', 'sm')}>
+                  Buka workspace tim
+                </Link>
+              }
+            >
+              Anda anggota tim campaign ini.
+            </Alert>
           )}
-        </Card>
 
-        <section aria-labelledby="roles-heading">
-          <h2 id="roles-heading" className="text-heading-md font-bold text-ink">
-            Role yang dibutuhkan
-          </h2>
-          <div className="mt-3 flex flex-col gap-3">
-            {c.roles.map((r) => (
+          {appliedRole && (
+            <Alert
+              tone="success"
+              action={
+                <Link to="/me/applications" className={buttonClass('secondary', 'sm')}>
+                  Lihat Lamaran saya
+                </Link>
+              }
+            >
+              Lamaran untuk {appliedRole} terkirim dengan status Menunggu.
+            </Alert>
+          )}
+          {preview.error != null && <Alert tone="warning" action={<Button variant="secondary" size="sm" onClick={preview.reload}>Coba lagi</Button>}>Skor kecocokan gagal dimuat.</Alert>}
+
+          {c.is_owner && <OwnerPanel campaign={c} onChange={setData} />}
+
+          <section aria-label="Tentang campaign" className="flex flex-col gap-3 text-body text-ink">
+            <p className="whitespace-pre-line">{c.description}</p>
+            {c.expected_output && (
+              <div>
+                <h2 className="font-semibold">Target</h2>
+                <p className="whitespace-pre-line">{c.expected_output}</p>
+              </div>
+            )}
+          </section>
+
+          <section aria-labelledby="roles-heading" className="flex flex-col gap-3">
+            <div>
+              <h2 id="roles-heading" className="text-heading-md font-bold text-ink">
+                {preview.data ? 'Pilih role yang ingin dilamar' : 'Role yang dibutuhkan'}
+              </h2>
+              {preview.data && <p className="mt-1 text-body-sm text-ink-muted">Diurutkan dari skor tertinggi Anda. Keputusan akhir tetap di tangan creator.</p>}
+            </div>
+            {!user && c.is_accepting_applications && (
+              <Alert
+                action={
+                  <Link to="/login" state={{ from: location.pathname }} className={buttonClass('primary', 'sm')}>
+                    Masuk
+                  </Link>
+                }
+              >
+                Masuk untuk melihat skor kecocokan Anda dan melamar.
+              </Alert>
+            )}
+            {roles.map((r) => (
               <RoleCard
                 key={r.role_id}
                 role={r}
                 isOwner={c.is_owner}
-                isGuest={!user}
-                accepting={c.is_accepting_applications}
-                preview={preview.data?.roles.find((p) => p.role_id === r.role_id)}
+                preview={matchOf(r)}
+                userSkills={user?.skills ?? []}
+                open={r.role_id === openId}
+                onToggle={() => setOpenRole(r.role_id === openId ? null : r.role_id)}
                 onApply={() => setApplying(r)}
               />
             ))}
-          </div>
-        </section>
+          </section>
 
-        {applying && preview.data && (
-          <ApplyDialog
-            role={applying}
-            campaignTitle={c.title}
-            match={preview.data.roles.find((p) => p.role_id === applying.role_id)!.match}
-            onClose={() => setApplying(null)}
-            onApplied={() => {
-              setAppliedRole(applying.role_name)
-              setApplying(null)
-              preview.reload()
-            }}
-          />
-        )}
+          {applying && preview.data && (
+            <ApplyDialog
+              role={applying}
+              campaignTitle={c.title}
+              match={matchOf(applying)!.match}
+              onClose={() => setApplying(null)}
+              onApplied={() => {
+                setAppliedRole(applying.role_name)
+                setApplying(null)
+                preview.reload()
+                window.scrollTo({ top: 0 })
+              }}
+            />
+          )}
+        </div>
+
+        <aside className="xl:sticky xl:top-8" aria-label="Ringkasan campaign">
+          <Card tone="quiet" className="flex flex-col gap-5">
+            <dl className="grid gap-5 sm:grid-cols-2 xl:grid-cols-1">
+              <Info label="Pendaftaran ditutup">
+                {fmtDateTime(c.registration_deadline)}
+                {c.is_accepting_applications && <span className={cx('block text-caption', deadlineTone(c.registration_deadline))}>{deadlineHint(c.registration_deadline)}</span>}
+              </Info>
+              <Info label="Periode kolaborasi">
+                {c.collaboration_start || c.collaboration_end ? `${fmtDate(c.collaboration_start)} – ${fmtDate(c.collaboration_end)}` : '-'}
+              </Info>
+              <Info label="Mode">{[c.mode, c.location].filter(Boolean).join(', ')}</Info>
+              <Info label="Komitmen">{c.commitment_hours_per_week ? `${c.commitment_hours_per_week} jam per minggu` : '-'}</Info>
+            </dl>
+            <div className="border-t border-line-strong pt-5">
+              <h2 className="text-caption text-ink-muted">Jadwal pertemuan</h2>
+              {c.meeting_slots.length === 0 ? (
+                <p className="mt-2 text-body text-ink">Fleksibel, disepakati bersama tim.</p>
+              ) : (
+                <ul className="mt-2 flex flex-col gap-2 text-body text-ink">
+                  {c.meeting_slots.map((s, i) => {
+                    const time = `${fmtTime(s.start_time)}–${fmtTime(s.end_time)}`
+                    return (
+                      <li key={i} className="flex items-center gap-2">
+                        <span className="w-14 font-semibold">{s.day_name}</span>
+                        <span className="flex-1">{time}</span>
+                        {freeSlots.has(`Tersedia ${s.day_name} ${time}`) && (
+                          <span className="inline-flex items-center gap-1.5 text-caption">
+                            <Check size={16} className="text-success" aria-hidden="true" />
+                            Anda bisa
+                          </span>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </div>
+          </Card>
+        </aside>
       </div>
 
-      <aside className="flex flex-col gap-4 lg:sticky lg:top-[88px]" aria-label="Ringkasan campaign">
-        <Card tone="quiet">
-          <dl className="space-y-3 text-body">
-            <Info label="Deadline pendaftaran">
-              {fmtDateTime(c.registration_deadline)}
-              {c.is_accepting_applications && <span className={cx('block text-caption font-semibold', deadlineTone(c.registration_deadline))}>{deadlineHint(c.registration_deadline)}</span>}
-            </Info>
-            <Info label="Periode kolaborasi">
-              {c.collaboration_start || c.collaboration_end ? `${fmtDate(c.collaboration_start)} – ${fmtDate(c.collaboration_end)}` : '-'}
-            </Info>
-            <Info label="Mode">
-              {c.mode}
-              {c.location && <span className="block text-ink-muted">{c.location}</span>}
-            </Info>
-            <Info label="Komitmen">{c.commitment_hours_per_week ? `${c.commitment_hours_per_week} jam per minggu` : '-'}</Info>
-          </dl>
-        </Card>
-        <Card tone="quiet" as="section">
-          <h2 className="text-label font-semibold text-ink">Jadwal pertemuan</h2>
-          {c.meeting_slots.length === 0 ? (
-            <p className="mt-2 text-body-sm text-ink-muted">Jadwal fleksibel, disepakati bersama tim.</p>
-          ) : (
-            <ul className="mt-2 space-y-1 text-body">
-              {c.meeting_slots.map((s, i) => (
-                <li key={i} className="flex justify-between gap-3">
-                  <span className="font-semibold text-ink">{s.day_name}</span>
-                  <span className="tabular-nums text-ink-muted">
-                    {fmtTime(s.start_time)}–{fmtTime(s.end_time)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      </aside>
+      {/* Di bawah 1280px tombol lamar role yang terbuka menempel di bawah layar. */}
+      {openedRole && canApplyOpened && (
+        <div className="sticky bottom-0 z-10 -mx-4 -mb-12 border-t border-line bg-surface px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10 xl:hidden">
+          <Button className="w-full" onClick={() => setApplying(openedRole)}>
+            <span className="truncate">Lamar sebagai {openedRole.role_name}</span>
+          </Button>
+        </div>
+      )}
     </div>
   )
 }
@@ -192,113 +235,118 @@ function ClosedNotice({ c }: { c: Detail }) {
 interface RoleCardProps {
   role: CampaignRole
   isOwner: boolean
-  isGuest: boolean
-  accepting: boolean
   preview?: RoleMatchPreview
+  userSkills: Skill[]
+  open: boolean
+  onToggle: () => void
   onApply: () => void
 }
 
-function RoleCard({ role: r, isOwner, isGuest, accepting, preview, onApply }: RoleCardProps) {
-  const [open, setOpen] = useState(false)
-  const location = useLocation()
+/** Skill yang membuat skor turun, ditulis sebagai kalimat pendek. */
+function missingSkills(role: CampaignRole, mine: Skill[]): string[] {
+  return role.skills.flatMap((s) => {
+    const level = mine.find((x) => x.skill_id === s.skill_id)?.proficiency_level
+    if (!level) return `${s.skill_name} (${s.is_required ? 'wajib' : 'opsional'})`
+    if (PROFICIENCIES.indexOf(level) < PROFICIENCIES.indexOf(s.minimum_proficiency)) return `${s.skill_name} masih ${level}, minimum ${s.minimum_proficiency}`
+    return []
+  })
+}
+
+function RoleCard({ role: r, isOwner, preview, userSkills, open, onToggle, onApply }: RoleCardProps) {
   const blockers = preview?.blockers.filter((b) => b.code !== 'already_applied') ?? []
+  const missing = preview ? missingSkills(r, userSkills) : []
 
   return (
-    <article className={cx('rounded-card border p-5', r.is_filled ? 'border-line bg-canvas' : 'border-line bg-surface')}>
-      <div className="flex flex-wrap items-start gap-3">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
-          <h3 className={cx('text-heading-sm font-semibold', r.is_filled ? 'text-ink-muted' : 'text-ink')}>{r.role_name}</h3>
-          <SlotDots filled={r.accepted_count} total={r.slots_needed} />
-          <span className={cx('text-caption font-semibold tabular-nums', r.is_filled ? 'text-ink-muted' : 'text-success')}>
-            {r.is_filled ? 'Role terisi' : `Sisa ${r.remaining_slots} dari ${r.slots_needed} slot`}
-          </span>
+    <article className={cx('@container flex flex-col gap-4 rounded-card border p-4 sm:p-6', preview && open ? 'border-primary' : 'border-line', r.is_filled ? 'bg-canvas' : 'bg-surface')}>
+      <div className="flex items-start gap-4">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <h3 className={cx('text-heading-sm font-semibold', r.is_filled ? 'text-ink-muted' : 'text-ink')}>{r.role_name}</h3>
+            <SlotDots filled={r.accepted_count} total={r.slots_needed} />
+            <span className="text-caption text-ink-muted">
+              {r.accepted_count}/{r.slots_needed} terisi
+            </span>
+          </div>
         </div>
-        {preview && (
-          <span className="flex items-center gap-2 text-caption font-semibold text-ink-muted">
-            Kecocokan <ScorePill score={preview.match.score} />
-          </span>
-        )}
+        {preview && <Score score={preview.match.score} size="lg" />}
       </div>
-      {r.requirements && <p className="mt-2 text-body text-ink">{r.requirements}</p>}
+
+      {r.requirements && <p className="text-body text-ink-muted">{r.requirements}</p>}
 
       {r.skills.length > 0 && (
-        <div className="mt-3">
-          <p className="text-caption font-semibold text-ink-muted">
-            Skill{r.strict_required_skills && <span className="text-warning"> · skill wajib harus terpenuhi</span>}
-          </p>
-          <ul className="mt-1.5 flex flex-wrap gap-1.5">
-            {r.skills.map((s) => (
-              <li key={s.skill_id}>
-                <Badge className={s.is_required ? levelColor[s.minimum_proficiency] : 'border border-line bg-surface text-ink-muted'}>
-                  {s.skill_name} · min. {s.minimum_proficiency}
-                  {!s.is_required && ' · opsional'}
-                </Badge>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {r.screening_question && (
-        <p className="mt-3 text-body-sm text-ink-muted">
-          <span className="font-semibold text-ink">Pertanyaan screening: </span>
-          {r.screening_question}
+        <p className="text-body-sm text-ink">
+          <span className="font-semibold">Skill: </span>
+          {r.skills.map((s) => `${s.skill_name} minimum ${s.minimum_proficiency} (${s.is_required ? 'wajib' : 'opsional'})`).join(', ')}.
+          {r.strict_required_skills && ' Skill wajib harus terpenuhi untuk melamar.'}
         </p>
       )}
 
-      {isOwner && <p className="mt-3 text-caption text-ink-muted">{r.active_applications_count ?? 0} lamaran menunggu keputusan</p>}
+      {isOwner && <p className="text-caption text-ink-muted">{r.active_applications_count ?? 0} lamaran menunggu keputusan</p>}
 
-      {preview && open && (
-        <div id={`match-${r.role_id}`} className="mt-4 rounded-control bg-canvas p-4">
-          <MatchBreakdown match={preview.match} />
+      {preview && !open && <MatchBar match={preview.match} />}
+      {preview && !open && missing.length > 0 && (
+        <div className="text-body-sm text-ink">
+          <p className="font-semibold">Yang kurang</p>
+          <p>{missing.join('. ')}.</p>
         </div>
       )}
 
+      {preview && !preview.can_apply && blockers.length > 0 && (
+        <ul className="flex flex-col gap-1 text-body-sm text-ink-muted">
+          {blockers.map((b) => (
+            <li key={b.code}>
+              {b.message}
+              {b.code === 'profile_incomplete' && (
+                <Link to="/profile/edit" className="ml-1 font-semibold text-primary underline-offset-2 hover:underline">
+                  Lengkapi profil
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
       {preview && (
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
-          {preview.my_application ? (
+        <div className="flex flex-wrap items-center gap-2">
+          {preview.my_application && (
             <>
               <Badge className={APPLICATION_STATUS_COLOR[preview.my_application.status]}>
                 Lamaran Anda: {APPLICATION_STATUS_LABEL[preview.my_application.status]}
               </Badge>
-              <Link to="/me/applications" className={buttonClass('ghost', 'sm')}>
+              <Link to="/me/applications" className={buttonClass('ghost')}>
                 Buka Lamaran saya
               </Link>
             </>
-          ) : preview.can_apply ? (
-            <Button onClick={onApply}>Lamar role ini</Button>
-          ) : (
-            <ul className="flex flex-col gap-1 text-body-sm text-ink-muted">
-              {blockers.map((b) => (
-                <li key={b.code}>
-                  {b.message}
-                  {b.code === 'profile_incomplete' && (
-                    <Link to="/profile/edit" className="ml-1 font-semibold text-primary underline-offset-2 hover:underline">
-                      Lengkapi profil
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
           )}
-          <Button variant="ghost" size="sm" className="ml-auto" aria-expanded={open} aria-controls={`match-${r.role_id}`} onClick={() => setOpen(!open)}>
-            {open ? 'Sembunyikan alasan skor' : 'Lihat alasan skor'}
+          {preview.can_apply && (
+            // Role yang terbuka memakai tombol di bilah bawah pada layar sempit.
+            <div className={cx('min-w-0', open && 'hidden xl:block')}>
+              <Button variant={open ? 'primary' : 'secondary'} onClick={onApply}>
+                <span className="truncate">{open ? `Lamar sebagai ${r.role_name}` : 'Lamar role ini'}</span>
+              </Button>
+            </div>
+          )}
+          <Button variant="ghost" className={cx(open && preview.can_apply && '-ml-4 xl:ml-0')} aria-expanded={open} aria-controls={`match-${r.role_id}`} onClick={onToggle}>
+            {open ? 'Tutup rincian' : 'Lihat rincian skor'}
           </Button>
         </div>
       )}
 
-      {isGuest && accepting && !r.is_filled && (
-        <div className="mt-4 border-t border-line pt-4">
-          <Link to="/login" state={{ from: location.pathname }} className={buttonClass('secondary')}>
-            Masuk untuk melihat skor dan melamar
-          </Link>
+      {preview && (
+        <div id={`match-${r.role_id}`} hidden={!open}>
+          <MatchBreakdown match={preview.match} />
         </div>
+      )}
+
+      {r.screening_question && (open || !preview) && (
+        <p className="text-body-sm text-ink-muted">Pertanyaan saat melamar: {r.screening_question}</p>
       )}
     </article>
   )
 }
 
 function OwnerPanel({ campaign: c, onChange }: { campaign: Detail; onChange: (c: Detail) => void }) {
+  const confirm = useConfirm()
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<unknown>(null)
 
@@ -346,8 +394,8 @@ function OwnerPanel({ campaign: c, onChange }: { campaign: Detail; onChange: (c:
               variant={t.variant}
               loading={busy === t.to}
               disabled={busy !== null}
-              onClick={() => {
-                if (t.to === 'Completed' && !window.confirm('Tandai campaign selesai? Campaign tidak dapat diubah lagi.')) return
+              onClick={async () => {
+                if (t.to === 'Completed' && !(await confirm({ title: 'Tandai campaign selesai?', body: 'Campaign yang selesai tidak dapat diubah lagi.', action: 'Tandai selesai' }))) return
                 run(t.to, () => api<Detail>(`/campaigns/${c.campaign_id}/status`, { method: 'PATCH', body: { status: t.to } }))
               }}
             >

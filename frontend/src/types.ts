@@ -110,8 +110,11 @@ interface CampaignBase {
 }
 
 export interface CampaignSummary extends CampaignBase {
+  description: string
   creator: { user_id: number; full_name: string }
   roles: { role_id: number; role_name: string; slots_needed: number; remaining_slots: number }[]
+  /** Role paling cocok untuk pengguna login; null untuk tamu dan campaign milik sendiri. */
+  my_match: { role_id: number; role_name: string; score: number; reasons: MatchReason[]; application_status: ApplicationStatus | null } | null
   total_remaining_slots: number
   skills: string[]
   active_applications_count?: number
@@ -142,6 +145,8 @@ export type ApplicationStatus = 'Pending' | 'Reviewed' | 'Accepted' | 'Rejected'
 export interface MatchReason {
   status: 'ok' | 'partial' | 'missing'
   text: string
+  /** Tidak ada pada penjelasan skor lama yang tersimpan sebelum redesign v2. */
+  component?: MatchComponentKey
 }
 
 export type MatchComponentKey = 'skill' | 'proficiency' | 'schedule' | 'goal' | 'mode' | 'completeness'
@@ -192,12 +197,6 @@ export interface MyApplication {
   }
 }
 
-export interface Recommendation {
-  campaign: CampaignSummary
-  role: { role_id: number; role_name: string }
-  match: MatchResult
-}
-
 export interface ReviewApplicant {
   user_id: number
   full_name: string
@@ -231,6 +230,7 @@ export interface ReviewRole {
   accepted_count: number
   remaining_slots: number
   screening_question: string | null
+  skills: RoleSkill[]
   applications: ReviewApplication[]
 }
 

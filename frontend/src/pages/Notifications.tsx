@@ -70,7 +70,7 @@ export default function Notifications() {
           description="Kabar tentang lamaran yang Anda kirim atau terima akan muncul di sini."
           action={
             <Link to="/campaigns" className={buttonClass('primary')}>
-              Cari tim yang butuh skill-mu
+              Cari tim yang butuh skill Anda
             </Link>
           }
         />
@@ -85,7 +85,7 @@ export default function Notifications() {
                   <span className="flex flex-wrap items-center gap-x-2 text-caption font-semibold text-ink-muted">
                     {TYPE_LABEL[n.type] ?? 'Info'}
                     {!n.is_read && <span className="text-accent-ink">· baru</span>}
-                    <span className="font-normal">· {fmtDateTime(n.created_at)}</span>
+                    <span className="font-medium">· {fmtDateTime(n.created_at)}</span>
                   </span>
                   <span className={cx('mt-0.5 block text-body', n.is_read ? 'text-ink-muted' : 'font-semibold text-ink')}>{n.message}</span>
                 </span>

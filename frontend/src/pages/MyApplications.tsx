@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
 import { APPLICATION_STATUS_COLOR, APPLICATION_STATUS_LABEL, fmtDateTime, typeLabel } from '../lib/constants'
+import { useConfirm } from '../lib/confirm'
 import { errorMessage } from '../lib/errors'
 import { buttonClass } from '../lib/style'
 import { useApi } from '../lib/useApi'
 import { usePageTitle } from '../lib/usePageTitle'
 import type { ApplicationStatus, MyApplication } from '../types'
-import MatchBreakdown, { ScorePill } from '../components/MatchBreakdown'
+import MatchBreakdown, { Score } from '../components/MatchBreakdown'
 import { Alert, Badge, Button, EmptyState, Loading, PageError } from '../components/ui'
 
 const FILTERS: { label: string; statuses: ApplicationStatus[] | null }[] = [
@@ -42,10 +43,10 @@ export default function MyApplications() {
       ) : data.length === 0 ? (
         <EmptyState
           title="Anda belum melamar campaign"
-          description="Temukan role yang cocok dengan skill dan jadwalmu, lalu kirim motivasi singkat."
+          description="Temukan role yang cocok dengan skill dan jadwal Anda, lalu kirim motivasi singkat."
           action={
             <Link to="/campaigns" className={buttonClass('primary')}>
-              Cari tim yang butuh skill-mu
+              Cari tim yang butuh skill Anda
             </Link>
           }
         />
@@ -89,13 +90,14 @@ export default function MyApplications() {
 }
 
 function ApplicationCard({ application: a, onChange }: { application: MyApplication; onChange: (a: MyApplication) => void }) {
+  const confirm = useConfirm()
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const active = a.status === 'Pending' || a.status === 'Reviewed'
 
   async function withdraw() {
-    if (!window.confirm(`Tarik lamaran ${a.role.role_name} di "${a.campaign.title}"? Anda tidak dapat melamar role ini lagi.`)) return
+    if (!(await confirm({ title: `Tarik lamaran ${a.role.role_name}?`, body: `Lamaran di "${a.campaign.title}" dibatalkan dan Anda tidak dapat melamar role ini lagi.`, action: 'Tarik lamaran', danger: true }))) return
     setBusy(true)
     setError(null)
     try {
@@ -123,8 +125,8 @@ function ApplicationCard({ application: a, onChange }: { application: MyApplicat
             Role <span className="font-semibold">{a.role.role_name}</span> · dikirim {fmtDateTime(a.applied_at)}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          {a.match_score !== null && <ScorePill score={a.match_score} />}
+        <div className="flex items-center gap-4">
+          {a.match_score !== null && <Score score={a.match_score} />}
           <Badge className={APPLICATION_STATUS_COLOR[a.status]}>{APPLICATION_STATUS_LABEL[a.status]}</Badge>
         </div>
       </div>
@@ -146,7 +148,7 @@ function ApplicationCard({ application: a, onChange }: { application: MyApplicat
       {error != null && <Alert tone="error">{errorMessage(error)}</Alert>}
 
       {open && (
-        <div id={`app-${a.application_id}`} className="grid gap-4 rounded-control bg-canvas p-4 md:grid-cols-2">
+        <div id={`app-${a.application_id}`} className="flex flex-col gap-5 rounded-control bg-canvas p-4">
           <div className="flex flex-col gap-3 text-body-sm">
             <div>
               <p className="text-label font-semibold text-ink">Motivasi</p>

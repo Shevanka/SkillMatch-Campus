@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import { api } from '../api/client'
 import { errorMessage, fieldErrors } from '../lib/errors'
 import type { CampaignRole, MatchResult, MyApplication } from '../types'
-import { ReasonList, ScorePill } from './MatchBreakdown'
+import { ReasonList, Score } from './MatchBreakdown'
 import { Alert, Button, Field, Textarea } from './ui'
 
 interface Props {
@@ -57,7 +57,7 @@ export default function ApplyDialog({ role, campaignTitle, match, onClose, onApp
       ref={ref}
       onClose={onClose}
       aria-labelledby="apply-title"
-      className="m-auto w-[min(560px,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] rounded-card border border-line bg-surface p-0 text-ink backdrop:bg-ink/40"
+      className="m-auto w-[min(560px,calc(100vw-2rem))] max-h-[calc(100svh-2rem)] rounded-card border border-line bg-surface p-0 text-ink backdrop:bg-ink/40"
     >
       <form onSubmit={submit} noValidate className="flex flex-col gap-4 p-5">
         <div className="flex items-start gap-3">
@@ -72,8 +72,8 @@ export default function ApplyDialog({ role, campaignTitle, match, onClose, onApp
           </button>
         </div>
 
-        <div className="flex items-start gap-3 rounded-control bg-muted p-3">
-          <ScorePill score={match.score} />
+        <div className="flex flex-col gap-3 rounded-control bg-muted p-4 sm:flex-row sm:items-start sm:gap-5">
+          <Score score={match.score} size="lg" />
           <div className="min-w-0">
             <p className="mb-1 text-label font-semibold text-ink">Skor ini ikut tersimpan bersama lamaran</p>
             <ReasonList reasons={match.reasons} limit={3} />
@@ -90,7 +90,7 @@ export default function ApplyDialog({ role, campaignTitle, match, onClose, onApp
             value={cover}
             onChange={(e) => setCover(e.target.value)}
             invalid={!!errs.cover_letter}
-            placeholder="Ceritakan pengalaman yang relevan dan kenapa kamu cocok untuk role ini."
+            placeholder="Ceritakan pengalaman yang relevan dan kenapa Anda cocok untuk role ini."
           />
         </Field>
 

@@ -18,10 +18,10 @@
   <img src="https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL">
   <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4">
   <img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Docker Compose">
-  <img src="https://img.shields.io/badge/PHPUnit-93%20tests-3c9a5f" alt="93 PHPUnit tests">
+  <img src="https://img.shields.io/badge/PHPUnit-96%20tests-3c9a5f" alt="96 PHPUnit tests">
 </p>
 
-> **English summary:** SkillMatch Campus is a team-matching web app for university students. Creators open a campaign with roles, quotas, and required skills. Students apply to the roles that fit them. Every applicant gets a transparent 0–100 match score that is broken down into six components (skill, proficiency, schedule, goal, collaboration mode, profile completeness). Built with Laravel 13 + PostgreSQL (REST API) and React 19 + TypeScript. It ships with 93 PHPUnit tests, including a parallel race-condition test, and is deployed with Docker Compose on a single VM with automatic HTTPS. Semifinalist project at STACK 2026 (GDGoC ITB).
+> **English summary:** SkillMatch Campus is a team-matching web app for university students. Creators open a campaign with roles, quotas, and required skills. Students apply to the roles that fit them. Every applicant gets a transparent 0–100 match score that is broken down into six components (skill, proficiency, schedule, goal, collaboration mode, profile completeness). Built with Laravel 13 + PostgreSQL (REST API) and React 19 + TypeScript. It ships with 96 PHPUnit tests, including a parallel race-condition test, and is deployed with Docker Compose on a single VM with automatic HTTPS. Semifinalist project at STACK 2026 (GDGoC ITB).
 
 ---
 
@@ -97,7 +97,7 @@ Skor tidak memakai atribut sensitif dan tidak pernah menolak otomatis. Skor hany
 | Backend | Laravel 13 (PHP 8.5), Sanctum (Bearer token), REST API |
 | Database | PostgreSQL (diuji pada versi 18): ENUM, CHECK, FK cascade, UNIQUE, row lock |
 | Frontend | React 19, Vite 8, TypeScript, Tailwind CSS 4, React Router 7, lucide-react |
-| Test | PHPUnit (93 test, termasuk uji race condition dengan proses paralel) |
+| Test | PHPUnit (96 test, termasuk uji race condition dengan proses paralel) |
 | Deploy | Docker Compose di satu VM: Caddy (frontend + HTTPS otomatis + reverse proxy `/api`), Laravel API, PostgreSQL internal |
 
 ```
